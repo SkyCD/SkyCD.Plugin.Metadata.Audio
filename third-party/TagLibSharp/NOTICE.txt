@@ -1,0 +1,14 @@
+TagLibSharp.dll
+Copyright (c) 2006-2022 Brian Nickel, Gabriel Burt, Aaron Bockover and contributors
+Source: https://github.com/mono/taglib-sharp/tree/TaglibSharp-2.3.0.0
+Version: 2.3.0
+License: GNU Lesser General Public License 2.1 (LGPL-2.1-only)
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+Full license text: LICENSE-LGPL-2.1.txt
+
+The audio metadata plugin reads tags and stream facts with TagLibSharp 2.3.0:
+https://www.nuget.org/packages/TagLibSharp/2.3.0
+TagLibSharp is distributed as a separate, unmodified assembly loaded from the plugin folder,
+is not statically linked into SkyCD, and can be replaced by the operator.
+
+This LGPL-2.1 notice covers TagLibSharp.dll. The SkyCD Audio plugin is MIT-licensed.

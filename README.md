@@ -19,3 +19,5 @@ With the .NET 10 SDK and read access to the SkyCD GitHub Packages NuGet source, 
 ## License
 
 [MIT](LICENSE). See the [original SkyCD notice](NOTICE-SkyCD-BSD-2-Clause.txt) for extracted code.
+
+The bundled `TagLibSharp.dll` dependency is licensed under LGPL-2.1-only. Its notice and license are in [third-party/TagLibSharp](third-party/TagLibSharp).
