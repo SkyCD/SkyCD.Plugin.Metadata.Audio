@@ -195,6 +195,10 @@ internal static class TagLibAudioProber
                 return "mp3";
             case Flac:
                 return "flac";
+            case "wv":
+                return "wavpack";
+            case "ape":
+                return "ape";
             case Mp4:
                 // The four-character sample entry tells AAC apart from ALAC; anything else is reported raw.
                 return sampleEntry?.BoxType.ToString() switch
@@ -271,6 +275,8 @@ internal static class TagLibAudioProber
         Mp3 => ".mp3",
         Flac => ".flac",
         Ogg => ".ogg",
+        "wv" => ".wv",
+        "ape" => ".ape",
         _ => ".m4a"
     };
 
@@ -279,6 +285,8 @@ internal static class TagLibAudioProber
         Mp3 => "audio/mpeg",
         Flac => "audio/flac",
         Ogg => "audio/ogg",
+        "wv" => "taglib/wv",
+        "ape" => "taglib/ape",
         _ => "audio/mp4"
     };
 }

@@ -51,12 +51,20 @@ public static class AudioSchema
     /// video plugin, so an M4A has to be catalogued with an audio extension or MIME type.
     /// </summary>
     public static readonly IReadOnlyList<string> Extensions =
-        [".mp3", ".flac", ".ogg", ".oga", ".m4a", ".m4b"];
+    [
+        ".mp3", ".flac", ".ogg", ".oga", ".m4a", ".m4b", ".aac", ".adts", ".opus", ".alac",
+        ".wav", ".wave", ".bwf", ".bwav", ".aif", ".aiff", ".aifc", ".wma", ".ac3", ".dts",
+        ".wv", ".ape", ".voc", ".au", ".snd", ".caf", ".mp1", ".mp2"
+    ];
 
     public static readonly IReadOnlyList<string> ContentTypes =
     [
         "audio/mpeg", "audio/mp3", "audio/flac", "audio/x-flac",
-        "audio/ogg", "application/ogg", "audio/mp4", "audio/x-m4a"
+        "audio/ogg", "application/ogg", "audio/mp4", "audio/x-m4a", "audio/opus",
+        "audio/aac", "audio/aacp", "audio/x-aac", "audio/wav", "audio/wave", "audio/x-wav",
+        "audio/vnd.wave", "audio/aiff", "audio/x-aiff", "audio/x-ms-wma", "audio/ac3", "audio/vnd.dts",
+        "audio/wavpack", "audio/x-wavpack", "audio/ape", "audio/x-ape", "audio/x-voc",
+        "audio/basic", "audio/x-au", "audio/x-caf"
     ];
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,

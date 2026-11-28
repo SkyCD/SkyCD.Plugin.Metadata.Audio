@@ -249,6 +249,11 @@
         "resolved": "0.94.1",
         "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
       },
+      "Ude.NetStandard": {
+        "type": "Transitive",
+        "resolved": "1.2.0",
+        "contentHash": "zRWpPAxBg3lNdm4UiKixTe+DFPoNid9CILggTCy/0WR2WKETe17kTWhiiIpLB2k5IEgnvA0QLfKlvd6Tvu0pzA=="
+      },
       "xunit.abstractions": {
         "type": "Transitive",
         "resolved": "2.0.3",
@@ -289,6 +294,14 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "z440.atl.core": {
+        "type": "Transitive",
+        "resolved": "7.20.1",
+        "contentHash": "rErT1+GojHdeHeuP18ZLtlAZJMjbEd2+nlYDBiu5bgiJhjaz+GMMQkbf/s6KyreL6h6aUp/rhR56uojvQt6Jjg==",
+        "dependencies": {
+          "Ude.NetStandard": "1.2.0"
+        }
+      },
       "skycd.plugin.metadata.audio": {
         "type": "Project",
         "dependencies": {
@@ -299,7 +312,8 @@
           "SkiaSharp.NativeAssets.Win32": "[3.119.4, )",
           "SkiaSharp.NativeAssets.macOS": "[3.119.4, )",
           "SkyCD.SDK": "[3.0.0-alpha.2, 3.0.0-alpha.2]",
-          "TagLibSharp": "[2.3.0, )"
+          "TagLibSharp": "[2.3.0, )",
+          "z440.atl.core": "[7.20.1, )"
         }
       }
     }
