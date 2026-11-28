@@ -8,7 +8,7 @@ In SkyCD 3, open **Options → Plugins → Browse**, search for **Audio Tags, Co
 
 ## Supported formats
 
-[MP3](https://www.loc.gov/preservation/digital/formats/fdd/fdd000105.shtml), [FLAC](https://xiph.org/flac/format.html), [Ogg Vorbis](https://xiph.org/vorbis/), [M4A](https://www.loc.gov/preservation/digital/formats/fdd/fdd000234.shtml), [Audio CD](https://www.loc.gov/preservation/digital/formats/fdd/fdd000209.shtml).
+[MP3](https://www.iis.fraunhofer.de/en/ff/amm/consumer-electronics/mp3.html), [FLAC](https://xiph.org/flac/format.html), [Ogg Vorbis](https://xiph.org/vorbis/), [M4A](https://www.loc.gov/preservation/digital/formats/fdd/fdd000234.shtml), [Audio CD](https://en.wikipedia.org/wiki/Compact_Disc_Digital_Audio).
 
 ## Run the tests
 
