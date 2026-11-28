@@ -19,3 +19,5 @@ With the .NET 10 SDK and read access to the SkyCD GitHub Packages NuGet source, 
 ## License
 
 [MIT](LICENSE). See the [original SkyCD notice](NOTICE-SkyCD-BSD-2-Clause.txt) for extracted code.
+
+The included TagLibSharp assembly has its own license and source information. [Third-party notices](THIRD-PARTY-NOTICES.txt).

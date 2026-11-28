@@ -38,6 +38,6 @@
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.Audio</RepositoryUrl>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="../../README.md;../../LICENSE;../../NOTICE-SkyCD-BSD-2-Clause.txt" Pack="true" PackagePath="/" />
+        <None Include="../../README.md;../../LICENSE;../../NOTICE-SkyCD-BSD-2-Clause.txt;../../THIRD-PARTY-NOTICES.txt;../../LGPL-2.1.txt" Pack="true" PackagePath="/" />
     </ItemGroup>
 </Project>
