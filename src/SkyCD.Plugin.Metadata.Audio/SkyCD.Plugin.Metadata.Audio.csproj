@@ -4,6 +4,7 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="TagLibSharp" Version="2.3.0"/>
+        <PackageReference Include="z440.atl.core" Version="7.20.1"/>
     </ItemGroup>
     <ItemGroup>
         <!-- MIT: decoding and down-scaling Cover Art Archive images to the configured disc/track cover size. -->
@@ -22,7 +23,7 @@
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
         <AssemblyTitle>Audio Tags, Cover Art and Audio CDs</AssemblyTitle>
-        <Description>Extracts normalized audio tags and technical stream facts from MP3, FLAC, Ogg Vorbis and M4A sources, reads embedded cover art as a bounded preview, identifies audio CDs and their tracks during catalog scanning, and optionally retrieves disc and track details from MusicBrainz and GnuDb with cover art under configurable per-disc and per-track options.</Description>
+        <Description>Extracts normalized audio tags and technical stream facts from common audio formats, reads embedded cover art as a bounded preview, identifies audio CDs and their tracks during catalog scanning, and optionally retrieves disc and track details from MusicBrainz and GnuDb with cover art under configurable per-disc and per-track options.</Description>
     </PropertyGroup>
     <ItemGroup>
         <AssemblyMetadata Include="AuthorUrl" Value="https://sourceforge.net/projects/skycd/"/>
@@ -41,6 +42,6 @@
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
     </ItemGroup>
     <ItemGroup>
-        <None Include="../../third-party/TagLibSharp/*.txt" Pack="true" PackagePath="third-party/TagLibSharp/" />
+        <None Include="../../third-party/**/*.txt" Pack="true" PackagePath="third-party/" />
     </ItemGroup>
 </Project>
