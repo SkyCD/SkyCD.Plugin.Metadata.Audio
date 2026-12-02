@@ -66,7 +66,7 @@ internal static class AudioProber
         return container switch
         {
             "mp3" or "flac" or "ogg" or "mp4" or "wv" or "ape" =>
-                TagLibAudioProber.Probe(reader, container, cancellationToken),
+                await TagLibAudioProber.ProbeAsync(reader, container, cancellationToken).ConfigureAwait(false),
             "au" or "voc" => await LegacyAudioProber.ProbeAsync(reader, container, cancellationToken).ConfigureAwait(false),
             _ => AtlAudioProber.Probe(reader, container, cancellationToken)
         };

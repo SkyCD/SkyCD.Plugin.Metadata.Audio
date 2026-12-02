@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Audio.Exceptions;
 
 namespace SkyCD.Plugin.Metadata.Audio.Parsing;
@@ -21,7 +22,8 @@ internal static class TagLibAudioProber
     private const string Ogg = "ogg";
     private const string Mp4 = "mp4";
 
-    public static AudioProbe Probe(AudioSourceReader reader, string container, CancellationToken cancellationToken)
+    public static async Task<AudioProbe> ProbeAsync(AudioSourceReader reader, string container,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -29,7 +31,16 @@ internal static class TagLibAudioProber
         try
         {
             using var file = TagLib.File.Create(abstraction, MimeFor(container), TagLib.ReadStyle.Average);
-            return Map(file, container);
+            var probe = Map(file, container);
+            if (container == Mp3 && file.Properties.Codecs.OfType<TagLib.Mpeg.AudioHeader>().FirstOrDefault() is
+                { AudioLayer: 3, AudioSampleRate: > 0 } header &&
+                await Mp3DurationReader.ReadAsync(reader, file.InvariantStartPosition, header, cancellationToken)
+                    .ConfigureAwait(false) is { } duration)
+            {
+                probe.DurationSeconds = duration;
+            }
+
+            return probe;
         }
         catch (OperationCanceledException)
         {
