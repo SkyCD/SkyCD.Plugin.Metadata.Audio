@@ -11,7 +11,7 @@ namespace SkyCD.Plugin.Metadata.Audio.Models;
 public static class AudioSchema
 {
     public const string MetadataSchemaId = "skycd.audio.metadata";
-    public const int MetadataSchemaVersion = 1;
+    public const int MetadataSchemaVersion = 2;
 
     public const string PreviewSchemaId = "skycd.audio.preview";
     public const int PreviewSchemaVersion = 1;
@@ -21,6 +21,7 @@ public static class AudioSchema
     public const string Album = "Album";
     public const string AlbumArtist = "AlbumArtist";
     public const string Genre = "Genre";
+    public const string MusicBrainzRecordingId = "MusicBrainzRecordingId";
     public const string TrackNumber = "TrackNumber";
     public const string TrackCount = "TrackCount";
     public const string DiscNumber = "DiscNumber";
@@ -74,6 +75,7 @@ public static class AudioSchema
         new MediaMetadataField(Album, MediaMetadataType.Text),
         new MediaMetadataField(AlbumArtist, MediaMetadataType.Text),
         new MediaMetadataField(Genre, MediaMetadataType.Text),
+        new MediaMetadataField(MusicBrainzRecordingId, MediaMetadataType.Text),
         new MediaMetadataField(TrackNumber, MediaMetadataType.Integer),
         new MediaMetadataField(TrackCount, MediaMetadataType.Integer),
         new MediaMetadataField(DiscNumber, MediaMetadataType.Integer),

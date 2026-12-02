@@ -55,6 +55,7 @@ public sealed class AudioMetadataPlugin : IMediaMetadataCapability
         AddText(values, AudioSchema.Album, probe.Tags.Album);
         AddText(values, AudioSchema.AlbumArtist, probe.Tags.AlbumArtist);
         AddText(values, AudioSchema.Genre, probe.Tags.Genre);
+        AddText(values, AudioSchema.MusicBrainzRecordingId, probe.Tags.MusicBrainzRecordingId?.ToString("D"));
         AddInteger(values, AudioSchema.TrackNumber, probe.Tags.TrackNumber);
         AddInteger(values, AudioSchema.TrackCount, probe.Tags.TrackCount);
         AddInteger(values, AudioSchema.DiscNumber, probe.Tags.DiscNumber);

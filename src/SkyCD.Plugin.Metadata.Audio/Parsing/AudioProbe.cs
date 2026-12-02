@@ -18,6 +18,7 @@ internal sealed class AudioTags
     public string? Album { get; private set; }
     public string? AlbumArtist { get; private set; }
     public string? Genre { get; private set; }
+    public Guid? MusicBrainzRecordingId { get; private set; }
     public int? TrackNumber { get; private set; }
     public int? TrackCount { get; private set; }
     public int? DiscNumber { get; private set; }
@@ -29,7 +30,7 @@ internal sealed class AudioTags
 
     public bool IsEmpty =>
         Title is null && Artist is null && Album is null && AlbumArtist is null && Genre is null &&
-        TrackNumber is null && DiscNumber is null && Year is null;
+        MusicBrainzRecordingId is null && TrackNumber is null && DiscNumber is null && Year is null;
 
     public void AddTitle(string? value) => Title = Merge(Title, value);
 
@@ -40,6 +41,14 @@ internal sealed class AudioTags
     public void AddAlbumArtist(string? value) => AlbumArtist = Merge(AlbumArtist, value);
 
     public void AddGenre(string? value) => Genre = Merge(Genre, value);
+
+    public void SetMusicBrainzRecordingId(string? value)
+    {
+        if (Guid.TryParseExact(value?.Trim(), "D", out var id) && id != Guid.Empty)
+        {
+            MusicBrainzRecordingId = id;
+        }
+    }
 
     public void SetTrack(int? number, int? count)
     {

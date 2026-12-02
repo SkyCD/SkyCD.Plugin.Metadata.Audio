@@ -106,6 +106,8 @@ internal static class TagLibAudioProber
         probe.Tags.SetTrack(Positive(tag.Track), Positive(tag.TrackCount));
         probe.Tags.SetDisc(Positive(tag.Disc), Positive(tag.DiscCount));
         probe.Tags.SetYear(Positive(tag.Year));
+        // Picard's historical MusicBrainz Track ID tag stores the recording MBID.
+        probe.Tags.SetMusicBrainzRecordingId(tag.MusicBrainzTrackId);
         probe.Tags.SetSource(SourceFor(file));
 
         foreach (var picture in tag.Pictures)
