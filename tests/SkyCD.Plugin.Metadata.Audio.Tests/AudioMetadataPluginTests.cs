@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -69,6 +70,20 @@ public class AudioMetadataPluginTests
         Assert.NotNull(duration);
         Assert.True(duration > 2.0 && duration < 3.2,
             $"The CBR estimate {duration}s is not near the true {AudioFixtures.MpegDuration(100):0.###}s.");
+    }
+
+    [Theory]
+    [InlineData("short-info.mp3", 44100)]
+    [InlineData("short-xing.mp3", 22050)]
+    public async Task Mp3GaplessDurationMatchesDecodedSamples(string fixture, int sampleRate)
+    {
+        // Both FFmpeg-generated fixtures decode to two seconds of mono PCM.
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture);
+        var result = await ExtractAsync(await File.ReadAllBytesAsync(path), ".mp3", "audio/mpeg");
+
+        Assert.Equal(2, Number(result, AudioSchema.Duration));
+        Assert.Equal(sampleRate, Integer(result, AudioSchema.SampleRate));
+        Assert.Equal(1, Integer(result, AudioSchema.Channels));
     }
 
     // ISO-8859-1 cannot represent the coffee emoji, so that case uses a Latin-1-safe string; the point of the
