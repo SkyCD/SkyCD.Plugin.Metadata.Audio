@@ -290,7 +290,8 @@ internal static class AudioFixtures
         string title = "Flac Title",
         string artist = "Flac Artist",
         string album = "Flac Album",
-        int audioBytes = 4096)
+        int audioBytes = 4096,
+        params (string Key, string Value)[] extraComments)
     {
         using var output = new MemoryStream();
         output.Write(Encoding.ASCII.GetBytes("fLaC"));
@@ -299,11 +300,11 @@ internal static class AudioFixtures
 
         if (withComment)
         {
-            WriteFlacBlock(output, 4, isLast: !withPicture, BuildVorbisComment(
+            WriteFlacBlock(output, 4, isLast: !withPicture, BuildVorbisComment([
                 ("TITLE", title), ("ARTIST", artist), ("ALBUM", album),
                 ("TRACKNUMBER", "5"), ("TRACKTOTAL", "11"),
                 ("DISCNUMBER", "2"), ("DISCTOTAL", "3"),
-                ("DATE", "2019-06-07"), ("GENRE", "Ambient")));
+                ("DATE", "2019-06-07"), ("GENRE", "Ambient"), .. extraComments]));
         }
 
         if (withPicture)

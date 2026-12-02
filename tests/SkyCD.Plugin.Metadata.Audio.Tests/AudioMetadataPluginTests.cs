@@ -21,7 +21,9 @@ public class AudioMetadataPluginTests
         Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
         Assert.Equal(AudioSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.audio.metadata", descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
+        Assert.Equal(2, descriptor.Schema.Version);
+        Assert.Contains(descriptor.Schema.Fields, field => field.Key == "MusicBrainzRecordingId" &&
+            field.Type == MediaMetadataType.Text);
         Assert.Contains(descriptor.Extensions, extension => extension == ".mp3");
         Assert.Contains(descriptor.Extensions, extension => extension == ".flac");
         Assert.Contains(descriptor.Extensions, extension => extension == ".ogg");
@@ -184,6 +186,22 @@ public class AudioMetadataPluginTests
         Assert.Equal(2019L, Integer(result, AudioSchema.Year));
         Assert.Equal("vorbis-comment", Text(result, AudioSchema.TagSource));
         Assert.True(Boolean(result, AudioSchema.HasCoverArt));
+    }
+
+    [Theory]
+    [InlineData(" 31C6FAF8-EA10-4725-B872-BA602A631197 ", "31c6faf8-ea10-4725-b872-ba602a631197")]
+    [InlineData("not-a-recording-id", null)]
+    [InlineData("00000000-0000-0000-0000-000000000000", null)]
+    [InlineData(null, null)]
+    public async Task Flac_EmitsOnlyValidRecordingIds(string? recordingId, string? expected)
+    {
+        const string releaseTrackId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+        (string Key, string Value)[] comments = recordingId is null
+            ? [("MUSICBRAINZ_RELEASETRACKID", releaseTrackId)]
+            : [("MUSICBRAINZ_RELEASETRACKID", releaseTrackId), ("MUSICBRAINZ_TRACKID", recordingId)];
+        var result = await ExtractAsync(AudioFixtures.Flac(extraComments: comments), ".flac", "audio/flac");
+
+        Assert.Equal(expected, Text(result, AudioSchema.MusicBrainzRecordingId));
     }
 
     [Fact]
