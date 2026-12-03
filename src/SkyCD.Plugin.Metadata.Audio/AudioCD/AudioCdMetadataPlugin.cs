@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
@@ -16,7 +17,7 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// capability is discovered from assembly metadata, keeps the host responsive by bounding every request, and
 /// answers null for offline mode, unreadable drives and unmatched discs.
 /// </summary>
-public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability
+public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability, IPluginLoggerConsumer
 {
     private static readonly HttpClient SharedHttpClient = new() { Timeout = Timeout.InfiniteTimeSpan };
     private static readonly IRequestThrottle MusicBrainzThrottle = new MinimumIntervalThrottle(TimeSpan.FromSeconds(1));
@@ -24,6 +25,10 @@ public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability
 
     private readonly IDiscTocReader tocReader;
     private readonly Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory;
+
+    private IPluginLogger? logger;
+
+    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
 
     public AudioCdMetadataPlugin()
         : this(new PlatformDiscTocReader(), CreateResolver)
@@ -70,7 +75,7 @@ public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability
         MediaTargetCapture? capture;
         try
         {
-            capture = await resolverFactory(settings).ResolveAsync(toc, settings, cancellationToken)
+            capture = await resolverFactory(settings).ResolveAsync(toc, settings, cancellationToken, logger)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
