@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
@@ -32,7 +33,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     public async Task<MediaTargetCapture?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, IPluginLogger? logger = null)
     {
         if (settings.Offline || settings.Sources.Count == 0)
         {
@@ -42,7 +43,7 @@ public sealed class AudioCdMetadataResolver
         var musicBrainzDiscId = DiscIdCalculator.ComputeMusicBrainzDiscId(toc);
         var cddbDiscId = DiscIdCalculator.ComputeCddbDiscId(toc);
 
-        var disc = await LookupAsync(musicBrainzDiscId, toc, cddbDiscId, settings, cancellationToken)
+        var disc = await LookupAsync(musicBrainzDiscId, toc, cddbDiscId, settings, cancellationToken, logger)
             .ConfigureAwait(false);
         if (disc is null)
         {
@@ -50,7 +51,7 @@ public sealed class AudioCdMetadataResolver
         }
 
         var discValues = BuildDiscValues(disc, toc, musicBrainzDiscId, cddbDiscId, settings);
-        var (discCover, trackCover) = await ResolveCoversAsync(disc.MusicBrainzReleaseId, settings, cancellationToken)
+        var (discCover, trackCover) = await ResolveCoversAsync(disc.MusicBrainzReleaseId, settings, cancellationToken, logger)
             .ConfigureAwait(false);
         var tracks = BuildTracks(disc, toc, settings, trackCover);
 
@@ -58,7 +59,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     private async Task<DiscMetadata?> LookupAsync(string musicBrainzDiscId, DiscToc toc, string cddbDiscId,
-        AudioCdSettings settings, CancellationToken cancellationToken)
+        AudioCdSettings settings, CancellationToken cancellationToken, IPluginLogger? logger = null)
     {
         foreach (var source in settings.Sources)
         {
@@ -82,7 +83,10 @@ public sealed class AudioCdMetadataResolver
             }
             catch (Exception exception) when (IsRecoverable(exception, cancellationToken))
             {
-                // An unreachable, slow, or malformed source is skipped; the next source may still match.
+                if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+                {
+                    logger.Log(PluginLogLevel.Debug, $"Audio CD lookup via {source} failed ({exception.GetType().Name}).");
+                }
             }
         }
 
@@ -90,7 +94,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     private async Task<(MediaPreviewArtifact? Disc, MediaPreviewArtifact? Track)> ResolveCoversAsync(
-        string? releaseId, AudioCdSettings settings, CancellationToken cancellationToken)
+        string? releaseId, AudioCdSettings settings, CancellationToken cancellationToken, IPluginLogger? logger = null)
     {
         if (string.IsNullOrWhiteSpace(releaseId) || (!settings.DiscCovers && !settings.TrackCovers))
         {
@@ -107,6 +111,11 @@ public sealed class AudioCdMetadataResolver
         }
         catch (Exception exception) when (IsRecoverable(exception, cancellationToken))
         {
+            if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+            {
+                logger.Log(PluginLogLevel.Debug, $"Audio CD cover lookup failed ({exception.GetType().Name}).");
+            }
+
             return (null, null);
         }
 
