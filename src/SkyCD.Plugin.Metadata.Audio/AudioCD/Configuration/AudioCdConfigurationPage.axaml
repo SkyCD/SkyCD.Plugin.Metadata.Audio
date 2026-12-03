@@ -3,14 +3,14 @@
         x:Class="SkyCD.Plugin.Metadata.Audio.AudioCD.Configuration.AudioCdConfigurationPage">
     <Grid Margin="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
         <TextBlock Text="Online sources" FontWeight="SemiBold" />
-        <StackPanel Grid.Row="1" Spacing="{DynamicResource SkySpaceXs}">
+        <StackPanel Grid.Row="1" Spacing="{DynamicResource SkySpaceXxs}">
             <CheckBox x:Name="MusicBrainzCheckBox" Content="MusicBrainz" />
             <CheckBox x:Name="GnudbCheckBox" Content="GnuDb" />
             <CheckBox x:Name="OfflineCheckBox" Content="Work offline (never contact the sources)" />
         </StackPanel>
 
-        <TextBlock Grid.Row="2" Text="Disc record" FontWeight="SemiBold" Margin="{DynamicResource SkyGapTopSm}" />
-        <StackPanel Grid.Row="3" Spacing="{DynamicResource SkySpaceXs}">
+        <TextBlock Grid.Row="2" Text="Disc record" FontWeight="SemiBold" />
+        <StackPanel Grid.Row="3" Spacing="{DynamicResource SkySpaceXxs}">
             <CheckBox x:Name="DiscArtistTagsCheckBox" Content="Write the artist name as a tag" />
             <CheckBox x:Name="DiscCoversCheckBox" Content="Download the cover image" />
             <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
@@ -19,8 +19,8 @@
             </StackPanel>
         </StackPanel>
 
-        <TextBlock Grid.Row="4" Text="Track records" FontWeight="SemiBold" Margin="{DynamicResource SkyGapTopSm}" />
-        <StackPanel Grid.Row="5" Spacing="{DynamicResource SkySpaceXs}">
+        <TextBlock Grid.Row="4" Text="Track records" FontWeight="SemiBold" />
+        <StackPanel Grid.Row="5" Spacing="{DynamicResource SkySpaceXxs}">
             <CheckBox x:Name="TrackArtistTagsCheckBox" Content="Write the artist name as a tag" />
             <CheckBox x:Name="TrackCoversCheckBox" Content="Download the cover image" />
             <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
@@ -29,7 +29,7 @@
             </StackPanel>
         </StackPanel>
 
-        <TextBlock Grid.Row="6" Text="Network" FontWeight="SemiBold" Margin="{DynamicResource SkyGapTopSm}" />
+        <TextBlock Grid.Row="6" Text="Network" FontWeight="SemiBold" />
         <StackPanel Grid.Row="7" Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
             <TextBlock Text="Request timeout (seconds):" VerticalAlignment="Center" />
             <NumericUpDown x:Name="RequestTimeoutInput" Minimum="1" Maximum="30" Increment="1" Width="140" />
