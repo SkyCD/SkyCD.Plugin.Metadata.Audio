@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,8 +18,29 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// capability is discovered from assembly metadata, keeps the host responsive by bounding every request, and
 /// answers null for offline mode, unreadable drives and unmatched discs.
 /// </summary>
-public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability, IPluginLoggerConsumer
+public sealed class AudioCdMetadataPlugin : IMetadataGatherer, IPluginLoggerConsumer
 {
+    public string SourceId => "SkyCD.Plugin.Metadata.Audio";
+    public string DisplayName => "Audio Cd Metadata";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
+    public MediaTargetDescriptor TargetDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
+        input.MediaRoot is { } mediaRoot && Supports(mediaRoot);
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    {
+        var data = await CaptureAsync(input.MediaRoot!, input.Progress, cancellationToken).ConfigureAwait(false);
+        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { TargetCapture = data };
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+
     private readonly IDiscTocReader tocReader;
     private readonly Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory;
 

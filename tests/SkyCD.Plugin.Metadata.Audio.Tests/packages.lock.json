@@ -20,9 +20,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.36, 3.0.0-alpha.36]",
-        "resolved": "3.0.0-alpha.36",
-        "contentHash": "eM3j0X92lqPoB8WXZi8QtnJ75vSRPwb8qXxfuI2DM2YQ2lGuTUAglGCT4mmBKY/sTb78v+hL+w1XqSE6VkXHOw=="
+        "requested": "[3.0.0-alpha.43, 3.0.0-alpha.43]",
+        "resolved": "3.0.0-alpha.43",
+        "contentHash": "MoAhRHZjUs77Or3i3II/BtfpSCgS5GzNilmnpQ+VpS0Nmub7AxSPEyZR5zE5eahjI9ahRilcpsRYhwJ6eOodmw=="
       },
       "SkyCD.Testing": {
         "type": "Direct",
@@ -324,7 +324,7 @@
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Win32": "[3.119.4, )",
           "SkiaSharp.NativeAssets.macOS": "[3.119.4, )",
-          "SkyCD.SDK": "[3.0.0-alpha.36, 3.0.0-alpha.36]",
+          "SkyCD.SDK": "[3.0.0-alpha.43, 3.0.0-alpha.43]",
           "SkyCD.Text.Encodings": "[1.0.0, )",
           "TagLibSharp": "[2.3.0, )",
           "z440.atl.core": "[7.20.1, )"
