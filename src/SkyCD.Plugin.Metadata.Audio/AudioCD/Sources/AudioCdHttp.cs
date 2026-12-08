@@ -2,7 +2,7 @@ using System;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.Plugin.EncodingProfiles;
+using SkyCD.Text.Encodings;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 
