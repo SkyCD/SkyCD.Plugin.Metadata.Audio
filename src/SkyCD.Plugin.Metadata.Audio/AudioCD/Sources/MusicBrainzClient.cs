@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,22 +30,8 @@ public sealed class MusicBrainzClient : IMusicBrainzLookup
     public async Task<DiscMetadata?> LookupAsync(string discId, CancellationToken cancellationToken)
     {
         var url = $"{BaseUrl}{Uri.EscapeDataString(discId)}?fmt=json&inc=artists%2Brecordings";
-
-
-        using var timed = AudioCdHttp.BeginTimedRequest(requestTimeout, cancellationToken);
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.TryAddWithoutValidation("User-Agent", AudioCdHttp.UserAgent);
-
-        using var response = await http.SendAsync(request, timed?.Token ?? cancellationToken,
+        var body = await AudioCdHttp.GetStringAsync(http, url, requestTimeout, cancellationToken,
             TimeSpan.FromSeconds(1)).ConfigureAwait(false);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            return null;
-        }
-
-        var body = await AudioCdHttp.ReadBoundedStringAsync(response, timed?.Token ?? cancellationToken)
-            .ConfigureAwait(false);
         if (body is null)
         {
             return null;
