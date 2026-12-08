@@ -46,7 +46,8 @@ public sealed class AudioCdCoverRenderer
         }
 
         using var image = SKImage.FromBitmap(resized);
-        var encoded = PreviewArtifactEncoder.EncodePng(image, 90);
+        using var previewData = image.Encode(SKEncodedImageFormat.Png, 90);
+        var encoded = previewData?.ToArray();
         return encoded is null ? null : new MediaPreviewArtifact("image/png", encoded);
     }
 }
