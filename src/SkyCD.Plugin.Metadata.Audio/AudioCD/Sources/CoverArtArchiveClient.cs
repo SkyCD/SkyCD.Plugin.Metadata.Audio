@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Networking;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 
@@ -13,14 +14,12 @@ public sealed class CoverArtArchiveClient : ICoverArtLookup
 {
     public const string BaseUrl = "https://coverartarchive.org/release/";
 
-    private readonly HttpClient http;
-    private readonly IRequestThrottle throttle;
+    private readonly IHttpClient http;
     private readonly TimeSpan requestTimeout;
 
-    public CoverArtArchiveClient(HttpClient http, IRequestThrottle throttle, TimeSpan requestTimeout)
+    public CoverArtArchiveClient(IHttpClient http, TimeSpan requestTimeout)
     {
         this.http = http;
-        this.throttle = throttle;
         this.requestTimeout = requestTimeout;
     }
 
@@ -31,15 +30,13 @@ public sealed class CoverArtArchiveClient : ICoverArtLookup
             return null;
         }
 
-        await throttle.WaitAsync(cancellationToken).ConfigureAwait(false);
 
         using var timed = AudioCdHttp.BeginTimedRequest(requestTimeout, cancellationToken);
         var url = $"{BaseUrl}{Uri.EscapeDataString(releaseId)}/{SelectVariant(size)}";
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.TryAddWithoutValidation("User-Agent", AudioCdHttp.UserAgent);
 
-        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
-            timed?.Token ?? cancellationToken).ConfigureAwait(false);
+        using var response = await http.SendAsync(request, timed?.Token ?? cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
             return null;

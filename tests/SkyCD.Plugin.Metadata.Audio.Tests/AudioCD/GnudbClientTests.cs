@@ -25,10 +25,10 @@ public sealed class GnudbClientTests
     [Fact]
     public async Task MatchedDisc_ReadsCategoryAndParsesTheEntry()
     {
-        var handler = new DelegateHttpMessageHandler(request =>
+        var handler = new StubHttpClient(request =>
             request.RequestUri!.Query.Contains("cmd=cddb+query", StringComparison.Ordinal)
-                ? DelegateHttpMessageHandler.Text("200 rock 49hhv7eb\n")
-                : DelegateHttpMessageHandler.Text(EntryBody));
+                ? StubHttpClient.Text("200 rock 49hhv7eb\n")
+                : StubHttpClient.Text(EntryBody));
 
         var disc = await CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "49hhv7eb",
             CancellationToken.None);
@@ -51,12 +51,12 @@ public sealed class GnudbClientTests
     public async Task Query_CarriesDiscIdTrackOffsetsAndPlayingTime()
     {
         string? query = null;
-        var handler = new DelegateHttpMessageHandler(request =>
+        var handler = new StubHttpClient(request =>
         {
             query ??= request.RequestUri!.Query;
             return request.RequestUri!.Query.Contains("cmd=cddb+query", StringComparison.Ordinal)
-                ? DelegateHttpMessageHandler.Text("202 No match found.\n")
-                : DelegateHttpMessageHandler.Text(EntryBody);
+                ? StubHttpClient.Text("202 No match found.\n")
+                : StubHttpClient.Text(EntryBody);
         });
 
         await CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "49hhv7eb", CancellationToken.None);
@@ -70,8 +70,8 @@ public sealed class GnudbClientTests
     [Fact]
     public async Task NoMatch_ReturnsNullAfterASingleRequest()
     {
-        var handler = new DelegateHttpMessageHandler(_ =>
-            DelegateHttpMessageHandler.Text("202 No match found.\n"));
+        var handler = new StubHttpClient(_ =>
+            StubHttpClient.Text("202 No match found.\n"));
 
         var disc = await CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "missing",
             CancellationToken.None);
@@ -83,11 +83,11 @@ public sealed class GnudbClientTests
     [Fact]
     public async Task MultipleMatches_ReadTheFirstOne()
     {
-        var handler = new DelegateHttpMessageHandler(request =>
+        var handler = new StubHttpClient(request =>
             request.RequestUri!.Query.Contains("cmd=cddb+query", StringComparison.Ordinal)
-                ? DelegateHttpMessageHandler.Text(
+                ? StubHttpClient.Text(
                     "211 Found inexact matches\nrock 11111111 Speaker / One\nmisc 22222222 Speaker / Two\n.\n")
-                : DelegateHttpMessageHandler.Text(EntryBody));
+                : StubHttpClient.Text(EntryBody));
 
         var disc = await CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "abc",
             CancellationToken.None);
@@ -99,10 +99,10 @@ public sealed class GnudbClientTests
     [Fact]
     public async Task FailedRead_ReturnsNull()
     {
-        var handler = new DelegateHttpMessageHandler(request =>
+        var handler = new StubHttpClient(request =>
             request.RequestUri!.Query.Contains("cmd=cddb+query", StringComparison.Ordinal)
-                ? DelegateHttpMessageHandler.Text("200 rock 49hhv7eb\n")
-                : DelegateHttpMessageHandler.Text("500 read failed\n", HttpStatusCode.InternalServerError));
+                ? StubHttpClient.Text("200 rock 49hhv7eb\n")
+                : StubHttpClient.Text("500 read failed\n", HttpStatusCode.InternalServerError));
 
         Assert.Null(await CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "49hhv7eb",
             CancellationToken.None));
@@ -119,10 +119,10 @@ public sealed class GnudbClientTests
              Second Half
             .
             """;
-        var handler = new DelegateHttpMessageHandler(request =>
+        var handler = new StubHttpClient(request =>
             request.RequestUri!.Query.Contains("cmd=cddb+query", StringComparison.Ordinal)
-                ? DelegateHttpMessageHandler.Text("200 rock 49hhv7eb\n")
-                : DelegateHttpMessageHandler.Text(body));
+                ? StubHttpClient.Text("200 rock 49hhv7eb\n")
+                : StubHttpClient.Text(body));
 
         var disc = await CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "49hhv7eb",
             CancellationToken.None);
@@ -135,14 +135,14 @@ public sealed class GnudbClientTests
     [Fact]
     public async Task UnreachableSource_SurfacesAsAnHttpFailureForTheResolverToAbsorb()
     {
-        var handler = new DelegateHttpMessageHandler(_ =>
+        var handler = new StubHttpClient(_ =>
             throw new HttpRequestException("network down"));
 
         await Assert.ThrowsAsync<HttpRequestException>(() =>
             CreateClient(handler).LookupAsync(AudioCdFixtures.ExampleToc(), "49hhv7eb", CancellationToken.None));
     }
 
-    private static GnudbClient CreateClient(HttpMessageHandler handler) =>
-        new(new HttpClient(handler), NoThrottle.Instance, TimeSpan.FromSeconds(5));
+    private static GnudbClient CreateClient(StubHttpClient handler) =>
+        new(handler, TimeSpan.FromSeconds(5));
 }
 

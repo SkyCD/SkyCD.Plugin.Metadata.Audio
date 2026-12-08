@@ -9,6 +9,7 @@ using SkyCD.Plugin.Metadata.Audio.AudioCD;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Parsing;
+using SkyCD.SDK.Capabilities.Networking;
 
 namespace SkyCD.Plugin.Metadata.Audio.Tests.AudioCD;
 
@@ -171,16 +172,16 @@ internal sealed class FakeCoverArtLookup : ICoverArtLookup
 }
 
 /// <summary>An HTTP handler driven by a delegate, so each test states exactly what the source returns.</summary>
-internal sealed class DelegateHttpMessageHandler : HttpMessageHandler
+internal sealed class StubHttpClient : IHttpClient
 {
     private readonly Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler;
 
-    public DelegateHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> handler)
+    public StubHttpClient(Func<HttpRequestMessage, HttpResponseMessage> handler)
         : this((request, _) => Task.FromResult(handler(request)))
     {
     }
 
-    public DelegateHttpMessageHandler(
+    public StubHttpClient(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler)
     {
         this.handler = handler;
@@ -188,9 +189,12 @@ internal sealed class DelegateHttpMessageHandler : HttpMessageHandler
 
     public List<HttpRequestMessage> Requests { get; } = [];
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
-        CancellationToken cancellationToken)
+    public TimeSpan MinimumRequestInterval { get; private set; }
+
+    public Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+        CancellationToken cancellationToken, TimeSpan minimumRequestInterval = default)
     {
+        MinimumRequestInterval = minimumRequestInterval;
         Requests.Add(request);
         return handler(request, cancellationToken);
     }

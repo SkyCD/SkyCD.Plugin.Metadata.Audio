@@ -26,8 +26,8 @@ public sealed class CoverArtTests
     public async Task AvailableArtwork_ReturnsBytesAndContentType()
     {
         var png = AudioCdFixtures.CoverPng(10);
-        var handler = new DelegateHttpMessageHandler(_ =>
-            DelegateHttpMessageHandler.Bytes(png, "image/png"));
+        var handler = new StubHttpClient(_ =>
+            StubHttpClient.Bytes(png, "image/png"));
 
         var image = await CreateClient(handler).FetchAsync("release", 250, CancellationToken.None);
 
@@ -40,7 +40,7 @@ public sealed class CoverArtTests
     [Fact]
     public async Task MissingArtwork_ReturnsNull()
     {
-        var handler = new DelegateHttpMessageHandler(_ =>
+        var handler = new StubHttpClient(_ =>
             new HttpResponseMessage(HttpStatusCode.NotFound));
 
         Assert.Null(await CreateClient(handler).FetchAsync("release", 250, CancellationToken.None));
@@ -78,6 +78,6 @@ public sealed class CoverArtTests
         Assert.Null(new AudioCdCoverRenderer().Render([1, 2, 3, 4], "image/png", 250));
     }
 
-    private static CoverArtArchiveClient CreateClient(HttpMessageHandler handler) =>
-        new(new HttpClient(handler), NoThrottle.Instance, TimeSpan.FromSeconds(5));
+    private static CoverArtArchiveClient CreateClient(StubHttpClient handler) =>
+        new(handler, TimeSpan.FromSeconds(5));
 }

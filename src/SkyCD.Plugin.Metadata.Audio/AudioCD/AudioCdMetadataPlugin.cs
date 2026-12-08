@@ -1,8 +1,8 @@
 using System;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Networking;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
@@ -19,10 +19,6 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// </summary>
 public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability, IPluginLoggerConsumer
 {
-    private static readonly HttpClient SharedHttpClient = new() { Timeout = Timeout.InfiniteTimeSpan };
-    private static readonly IRequestThrottle MusicBrainzThrottle = new MinimumIntervalThrottle(TimeSpan.FromSeconds(1));
-    private static readonly IRequestThrottle GnuDbThrottle = new MinimumIntervalThrottle(TimeSpan.FromSeconds(1));
-
     private readonly IDiscTocReader tocReader;
     private readonly Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory;
 
@@ -30,8 +26,8 @@ public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability, IPlu
 
     public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
 
-    public AudioCdMetadataPlugin()
-        : this(new PlatformDiscTocReader(), CreateResolver)
+    public AudioCdMetadataPlugin(IHttpClient http)
+        : this(new PlatformDiscTocReader(), settings => CreateResolver(settings, http))
     {
     }
 
@@ -96,13 +92,13 @@ public sealed class AudioCdMetadataPlugin : IMediaTargetMetadataCapability, IPlu
         return capture;
     }
 
-    private static AudioCdMetadataResolver CreateResolver(AudioCdSettings settings)
+    private static AudioCdMetadataResolver CreateResolver(AudioCdSettings settings, IHttpClient http)
     {
         var timeout = TimeSpan.FromSeconds(settings.RequestTimeoutSeconds);
         return new AudioCdMetadataResolver(
-            new MusicBrainzClient(SharedHttpClient, MusicBrainzThrottle, timeout),
-            new GnudbClient(SharedHttpClient, GnuDbThrottle, timeout),
-            new CoverArtArchiveClient(SharedHttpClient, NoThrottle.Instance, timeout),
+            new MusicBrainzClient(http, timeout),
+            new GnudbClient(http, timeout),
+            new CoverArtArchiveClient(http, timeout),
             new AudioCdCoverRenderer());
     }
 }
