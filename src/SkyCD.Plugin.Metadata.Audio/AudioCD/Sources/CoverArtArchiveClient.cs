@@ -23,27 +23,21 @@ public sealed class CoverArtArchiveClient : ICoverArtLookup
         this.requestTimeout = requestTimeout;
     }
 
-    public async Task<CoverArtImage?> FetchAsync(string releaseId, int size, CancellationToken cancellationToken)
+    public Task<CoverArtImage?> FetchAsync(string releaseId, int size, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(releaseId))
         {
-            return null;
+            return Task.FromResult<CoverArtImage?>(null);
         }
 
-
-        using var timed = AudioCdHttp.BeginTimedRequest(requestTimeout, cancellationToken);
         var url = $"{BaseUrl}{Uri.EscapeDataString(releaseId)}/{SelectVariant(size)}";
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.TryAddWithoutValidation("User-Agent", AudioCdHttp.UserAgent);
+        return AudioCdHttp.GetAsync(http, url, requestTimeout, cancellationToken, ReadImageAsync);
+    }
 
-        using var response = await http.SendAsync(request, timed?.Token ?? cancellationToken).ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode)
-        {
-            return null;
-        }
-
-        var data = await AudioCdHttp.ReadBoundedBytesAsync(response, timed?.Token ?? cancellationToken)
-            .ConfigureAwait(false);
+    private static async Task<CoverArtImage?> ReadImageAsync(HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        var data = await AudioCdHttp.ReadBoundedBytesAsync(response, cancellationToken).ConfigureAwait(false);
         if (data is null || data.Length == 0)
         {
             return null;
