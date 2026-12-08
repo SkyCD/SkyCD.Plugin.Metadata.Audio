@@ -41,17 +41,3 @@ public interface ICoverArtLookup
 {
     Task<CoverArtImage?> FetchAsync(string releaseId, int size, CancellationToken cancellationToken);
 }
-
-/// <summary>Serializes requests to a source that asks clients to stay below a rate.</summary>
-public interface IRequestThrottle
-{
-    Task WaitAsync(CancellationToken cancellationToken);
-}
-
-/// <summary>No throttling, for tests and for sources without a documented limit.</summary>
-public sealed class NoThrottle : IRequestThrottle
-{
-    public static NoThrottle Instance { get; } = new();
-
-    public Task WaitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-}

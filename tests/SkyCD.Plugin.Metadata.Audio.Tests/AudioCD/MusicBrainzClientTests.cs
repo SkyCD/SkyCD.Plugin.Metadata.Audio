@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -47,7 +46,7 @@ public sealed class MusicBrainzClientTests
     [Fact]
     public async Task MatchedDisc_ParsesReleaseAndTracks()
     {
-        var handler = new DelegateHttpMessageHandler(_ => DelegateHttpMessageHandler.Json(MatchedBody));
+        var handler = new StubHttpClient(_ => StubHttpClient.Json(MatchedBody));
         var client = CreateClient(handler);
 
         var disc = await client.LookupAsync("49HHV7Eb8UKF3aQiNmu1GR8vKTY-", CancellationToken.None);
@@ -72,10 +71,10 @@ public sealed class MusicBrainzClientTests
     public async Task Request_CarriesUserAgentAndDiscIdQuery()
     {
         HttpRequestMessage? captured = null;
-        var handler = new DelegateHttpMessageHandler(request =>
+        var handler = new StubHttpClient(request =>
         {
             captured = request;
-            return DelegateHttpMessageHandler.Json(MatchedBody);
+            return StubHttpClient.Json(MatchedBody);
         });
 
         await CreateClient(handler).LookupAsync("abcDEF123-", CancellationToken.None);
@@ -90,8 +89,8 @@ public sealed class MusicBrainzClientTests
     [Fact]
     public async Task MissingDisc_ReturnsNull()
     {
-        var handler = new DelegateHttpMessageHandler(_ =>
-            DelegateHttpMessageHandler.Json("{\"error\":\"Not Found\"}", HttpStatusCode.NotFound));
+        var handler = new StubHttpClient(_ =>
+            StubHttpClient.Json("{\"error\":\"Not Found\"}", HttpStatusCode.NotFound));
 
         Assert.Null(await CreateClient(handler).LookupAsync("unknown", CancellationToken.None));
     }
@@ -99,7 +98,7 @@ public sealed class MusicBrainzClientTests
     [Fact]
     public async Task MalformedJson_IsReportedAsASourceException()
     {
-        var handler = new DelegateHttpMessageHandler(_ => DelegateHttpMessageHandler.Json("{not json"));
+        var handler = new StubHttpClient(_ => StubHttpClient.Json("{not json"));
 
         await Assert.ThrowsAsync<AudioCdSourceException>(() =>
             CreateClient(handler).LookupAsync("broken", CancellationToken.None));
@@ -108,12 +107,12 @@ public sealed class MusicBrainzClientTests
     [Fact]
     public async Task SlowSource_TimesOutInsteadOfHanging()
     {
-        var handler = new DelegateHttpMessageHandler(async (_, token) =>
+        var handler = new StubHttpClient(async (_, token) =>
         {
             await Task.Delay(TimeSpan.FromSeconds(30), token);
-            return DelegateHttpMessageHandler.Json(MatchedBody);
+            return StubHttpClient.Json(MatchedBody);
         });
-        var client = new MusicBrainzClient(new HttpClient(handler), NoThrottle.Instance,
+        var client = new MusicBrainzClient(handler,
             TimeSpan.FromMilliseconds(50));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -125,10 +124,10 @@ public sealed class MusicBrainzClientTests
     {
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
-        var handler = new DelegateHttpMessageHandler((_, token) =>
+        var handler = new StubHttpClient((_, token) =>
         {
             token.ThrowIfCancellationRequested();
-            return Task.FromResult(DelegateHttpMessageHandler.Json(MatchedBody));
+            return Task.FromResult(StubHttpClient.Json(MatchedBody));
         });
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -136,21 +135,15 @@ public sealed class MusicBrainzClientTests
     }
 
     [Fact]
-    public async Task Throttle_SpacesConsecutiveRequests()
+    public async Task Lookup_RequestsHostPacing()
     {
-        var handler = new DelegateHttpMessageHandler(_ => DelegateHttpMessageHandler.Json(MatchedBody));
-        using var throttle = new MinimumIntervalThrottle(TimeSpan.FromMilliseconds(80));
-        var client = new MusicBrainzClient(new HttpClient(handler), throttle, TimeSpan.FromSeconds(5));
-        var stopwatch = Stopwatch.StartNew();
+        var handler = new StubHttpClient(_ => StubHttpClient.Json(MatchedBody));
 
-        await client.LookupAsync("first", CancellationToken.None);
-        var firstElapsed = stopwatch.Elapsed;
-        await client.LookupAsync("second", CancellationToken.None);
+        await CreateClient(handler).LookupAsync("disc", CancellationToken.None);
 
-        Assert.True(stopwatch.Elapsed - firstElapsed >= TimeSpan.FromMilliseconds(60),
-            $"Second request followed the first after {stopwatch.Elapsed - firstElapsed}.");
+        Assert.Equal(TimeSpan.FromSeconds(1), handler.MinimumRequestInterval);
     }
 
-    private static MusicBrainzClient CreateClient(HttpMessageHandler handler) =>
-        new(new HttpClient(handler), NoThrottle.Instance, TimeSpan.FromSeconds(5));
+    private static MusicBrainzClient CreateClient(StubHttpClient handler) =>
+        new(handler, TimeSpan.FromSeconds(5));
 }

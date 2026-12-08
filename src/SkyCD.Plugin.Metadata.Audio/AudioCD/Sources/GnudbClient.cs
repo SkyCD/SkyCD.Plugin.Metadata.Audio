@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
+using SkyCD.SDK.Capabilities.Networking;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 
@@ -20,14 +21,12 @@ public sealed class GnudbClient : IGnuDbLookup
 
     private const string Hello = "hello=skycd+localhost+SkyCD+1.0.0&proto=6";
 
-    private readonly HttpClient http;
-    private readonly IRequestThrottle throttle;
+    private readonly IHttpClient http;
     private readonly TimeSpan requestTimeout;
 
-    public GnudbClient(HttpClient http, IRequestThrottle throttle, TimeSpan requestTimeout)
+    public GnudbClient(IHttpClient http, TimeSpan requestTimeout)
     {
         this.http = http;
-        this.throttle = throttle;
         this.requestTimeout = requestTimeout;
     }
 
@@ -120,14 +119,13 @@ public sealed class GnudbClient : IGnuDbLookup
 
     private async Task<string?> SendAsync(string command, CancellationToken cancellationToken)
     {
-        await throttle.WaitAsync(cancellationToken).ConfigureAwait(false);
 
         using var timed = AudioCdHttp.BeginTimedRequest(requestTimeout, cancellationToken);
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{BaseUrl}?cmd={command}&{Hello}");
         request.Headers.TryAddWithoutValidation("User-Agent", AudioCdHttp.UserAgent);
 
-        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
-            timed?.Token ?? cancellationToken).ConfigureAwait(false);
+        using var response = await http.SendAsync(request, timed?.Token ?? cancellationToken,
+            TimeSpan.FromSeconds(1)).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
             return null;
