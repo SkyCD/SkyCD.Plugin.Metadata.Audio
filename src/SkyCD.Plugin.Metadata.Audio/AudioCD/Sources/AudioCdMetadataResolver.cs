@@ -34,7 +34,7 @@ public sealed class AudioCdMetadataResolver
 
     public async Task<MediaTargetCapture?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
         IDictionary<string, object> properties,
-        CancellationToken cancellationToken, IPluginLogger? logger = null)
+        CancellationToken cancellationToken, ILogger? logger = null)
     {
         if (settings.Offline || settings.Sources.Count == 0)
         {
@@ -63,7 +63,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     private async Task<DiscMetadata?> LookupAsync(string musicBrainzDiscId, DiscToc toc, string cddbDiscId,
-        AudioCdSettings settings, CancellationToken cancellationToken, IPluginLogger? logger = null)
+        AudioCdSettings settings, CancellationToken cancellationToken, ILogger? logger = null)
     {
         foreach (var source in settings.Sources)
         {
@@ -98,7 +98,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     private async Task<(MediaPreviewArtifact? Disc, MediaPreviewArtifact? Track)> ResolveCoversAsync(
-        string? releaseId, AudioCdSettings settings, CancellationToken cancellationToken, IPluginLogger? logger = null)
+        string? releaseId, AudioCdSettings settings, CancellationToken cancellationToken, ILogger? logger = null)
     {
         if (string.IsNullOrWhiteSpace(releaseId) || (!settings.DiscCovers && !settings.TrackCovers))
         {
