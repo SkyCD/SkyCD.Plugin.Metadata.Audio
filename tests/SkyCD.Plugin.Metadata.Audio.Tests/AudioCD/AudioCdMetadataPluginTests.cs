@@ -23,19 +23,19 @@ public sealed class AudioCdMetadataPluginTests
 
         Assert.NotNull(capture);
         Assert.Equal("skycd.audio-cd.disc", capture.Schema.Id);
-        Assert.Equal("Test Album", Text(capture.Values, AudioCdSchema.Album));
-        Assert.Equal("Test Artist", Text(capture.Values, AudioCdSchema.Artist));
-        Assert.Equal("Test Artist", Text(capture.Values, AudioCdSchema.AlbumArtist));
-        Assert.Equal(1999L, Integer(capture.Values, AudioCdSchema.Year));
-        Assert.Equal(6L, Integer(capture.Values, AudioCdSchema.TrackCount));
-        Assert.Equal("49HHV7Eb8UKF3aQiNmu1GR8vKTY-", Text(capture.Values, AudioCdSchema.MusicBrainzDiscId));
-        Assert.Equal("musicbrainz", Text(capture.Values, AudioCdSchema.Source));
+        Assert.Equal("Test Album", Text(capture.Properties, AudioCdSchema.Album));
+        Assert.Equal("Test Artist", Text(capture.Properties, AudioCdSchema.Artist));
+        Assert.Equal("Test Artist", Text(capture.Properties, AudioCdSchema.AlbumArtist));
+        Assert.Equal(1999L, Integer(capture.Properties, AudioCdSchema.Year));
+        Assert.Equal(6L, Integer(capture.Properties, AudioCdSchema.TrackCount));
+        Assert.Equal("49HHV7Eb8UKF3aQiNmu1GR8vKTY-", Text(capture.Properties, AudioCdSchema.MusicBrainzDiscId));
+        Assert.Equal("musicbrainz", Text(capture.Properties, AudioCdSchema.Source));
 
         Assert.Equal(6, capture.Parts!.Count);
-        Assert.Equal("Opening", Text(capture.Parts![0].Values, AudioCdSchema.Title));
-        Assert.Equal(1L, Integer(capture.Parts![0].Values, AudioCdSchema.TrackNumber));
-        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Values, AudioCdSchema.Length));
-        Assert.Equal("Test Album", Text(capture.Parts![0].Values, AudioCdSchema.Album));
+        Assert.Equal("Opening", Text(capture.Parts![0].Properties, AudioCdSchema.Title));
+        Assert.Equal(1L, Integer(capture.Parts![0].Properties, AudioCdSchema.TrackNumber));
+        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Properties, AudioCdSchema.Length));
+        Assert.Equal("Test Album", Text(capture.Parts![0].Properties, AudioCdSchema.Album));
     }
 
     [Fact]
@@ -48,12 +48,12 @@ public sealed class AudioCdMetadataPluginTests
             AudioCdSettings.Parse(AudioCdFixtures.Settings((AudioCdSettings.TrackArtistTagsKey, "false"))),
             mb: AudioCdFixtures.MusicBrainzMetadata());
 
-        Assert.Null(Find(withoutDiscArtist!.Values, AudioCdSchema.Artist));
-        Assert.Null(Find(withoutDiscArtist.Values, AudioCdSchema.AlbumArtist));
-        Assert.Equal("Test Artist", Text(withoutDiscArtist.Parts![0].Values, AudioCdSchema.Artist));
+        Assert.Null(Find(withoutDiscArtist!.Properties, AudioCdSchema.Artist));
+        Assert.Null(Find(withoutDiscArtist.Properties, AudioCdSchema.AlbumArtist));
+        Assert.Equal("Test Artist", Text(withoutDiscArtist.Parts![0].Properties, AudioCdSchema.Artist));
 
-        Assert.NotNull(Find(withoutTrackArtist!.Values, AudioCdSchema.Artist));
-        Assert.Null(Find(withoutTrackArtist.Parts![0].Values, AudioCdSchema.Artist));
+        Assert.NotNull(Find(withoutTrackArtist!.Properties, AudioCdSchema.Artist));
+        Assert.Null(Find(withoutTrackArtist.Parts![0].Properties, AudioCdSchema.Artist));
     }
 
     [Fact]
@@ -64,10 +64,10 @@ public sealed class AudioCdMetadataPluginTests
             (AudioCdSettings.DiscCoverSizeKey, "100"),
             (AudioCdSettings.TrackCoverSizeKey, "50"))), mb: mb);
 
-        Assert.NotNull(capture!.Cover);
-        Assert.All(capture.Parts!, track => Assert.NotNull(track.Cover));
-        Assert.Equal(100, LongestEdge(capture.Cover!.Data.ToArray()));
-        Assert.Equal(50, LongestEdge(capture.Parts![0].Cover!.Data.ToArray()));
+        Assert.NotNull(Cover(capture!.Properties));
+        Assert.All(capture.Parts!, track => Assert.NotNull(Cover(track.Properties)));
+        Assert.Equal(100, LongestEdge(Cover(capture.Properties)!.Data.ToArray()));
+        Assert.Equal(50, LongestEdge(Cover(capture.Parts![0].Properties)!.Data.ToArray()));
     }
 
     [Fact]
@@ -79,8 +79,8 @@ public sealed class AudioCdMetadataPluginTests
             (AudioCdSettings.TrackCoversKey, "false"))), mb: AudioCdFixtures.MusicBrainzMetadata(), cover: cover);
 
         Assert.NotNull(capture);
-        Assert.Null(capture.Cover);
-        Assert.All(capture.Parts!, track => Assert.Null(track.Cover));
+        Assert.Null(Cover(capture.Properties));
+        Assert.All(capture.Parts!, track => Assert.Null(Cover(track.Properties)));
         Assert.Equal(0, cover.Calls);
     }
 
@@ -91,7 +91,7 @@ public sealed class AudioCdMetadataPluginTests
             cover: new FakeCoverArtLookup());
 
         Assert.NotNull(capture);
-        Assert.Null(capture.Cover);
+        Assert.Null(Cover(capture.Properties));
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class AudioCdMetadataPluginTests
             musicBrainz: mb, gnuDb: gnu);
 
         Assert.NotNull(capture);
-        Assert.Equal("gnudb", Text(capture.Values, AudioCdSchema.Source));
+        Assert.Equal("gnudb", Text(capture.Properties, AudioCdSchema.Source));
         Assert.Equal(1, mb.Calls);
         Assert.Equal(1, gnu.Calls);
     }
@@ -134,8 +134,8 @@ public sealed class AudioCdMetadataPluginTests
             _ => new AudioCdMetadataResolver(new FakeMusicBrainzLookup(), new FakeGnuDbLookup(),
                 new FakeCoverArtLookup(), new AudioCdCoverRenderer()));
 
-        var capture = await plugin.CaptureAsync(
-            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\"), null, CancellationToken.None);
+        var capture = await GatherAsync(plugin,
+            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\"), CancellationToken.None);
 
         Assert.Null(capture);
     }
@@ -154,8 +154,8 @@ public sealed class AudioCdMetadataPluginTests
             _ => new AudioCdMetadataResolver(mb, new FakeGnuDbLookup(), new FakeCoverArtLookup(),
                 new AudioCdCoverRenderer()));
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => plugin.CaptureAsync(
-            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\"), null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(plugin,
+            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\"), cancelled.Token));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class AudioCdMetadataPluginTests
         Assert.Empty(Directory.EnumerateFiles(projectDirectory, "plugin.json", SearchOption.AllDirectories));
     }
 
-    private static async Task<MediaTargetCapture?> CaptureAsync(AudioCdSettings settings, DiscMetadata? mb = null,
+    private static async Task<CapturedDisc?> CaptureAsync(AudioCdSettings settings, DiscMetadata? mb = null,
         DiscMetadata? gnu = null, DiscMetadata? metadata = null, FakeMusicBrainzLookup? musicBrainz = null,
         FakeGnuDbLookup? gnuDb = null, FakeCoverArtLookup? cover = null)
     {
@@ -177,23 +177,38 @@ public sealed class AudioCdMetadataPluginTests
             _ => new AudioCdMetadataResolver(musicBrainzLookup, gnudbLookup,
                 cover ?? new FakeCoverArtLookup(AudioCdFixtures.CoverPng(300)), new AudioCdCoverRenderer()));
 
-        return await plugin.CaptureAsync(
-            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\", Settings: settings.ToSettings()), null, CancellationToken.None);
+        return await GatherAsync(plugin,
+            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\", Settings: settings.ToSettings()), CancellationToken.None);
     }
 
     private static AudioCdMetadataPlugin CreatePlugin(FakeDiscTocReader reader,
         Func<AudioCdSettings, AudioCdMetadataResolver> factory) => new(reader, factory);
 
-    private static MediaMetadataValue? Find(IReadOnlyList<MediaMetadataValue> values, string key) =>
-        values.SingleOrDefault(value => value.Key == key);
+    private static async Task<CapturedDisc?> GatherAsync(AudioCdMetadataPlugin plugin, MediaTarget root,
+        CancellationToken token)
+    {
+        using var input = new MetadataGatheringInput { MediaRoot = root };
+        var properties = new Dictionary<string, object>();
+        var result = await plugin.GatherAsync(MetadataTarget.Text(root.Location ?? string.Empty), properties, input, token);
+        return result.TargetCapture is { } capture
+            ? new CapturedDisc(capture.Schema, properties, capture.Parts)
+            : null;
+    }
 
-    private static string? Text(IReadOnlyList<MediaMetadataValue> values, string key) => Find(values, key)?.Text;
+    private sealed record CapturedDisc(MediaMetadataSchema Schema, IReadOnlyDictionary<string, object> Properties, IReadOnlyList<MediaTargetPart>? Parts);
 
-    private static long Integer(IReadOnlyList<MediaMetadataValue> values, string key) =>
-        Find(values, key)?.Integer ?? throw new InvalidOperationException($"'{key}' is not an integer.");
+    private static object? Find(IReadOnlyDictionary<string, object> values, string key) =>
+        values.GetValueOrDefault(key);
 
-    private static double Number(IReadOnlyList<MediaMetadataValue> values, string key) =>
-        Find(values, key)?.Number ?? throw new InvalidOperationException($"'{key}' is not a number.");
+    private static string? Text(IReadOnlyDictionary<string, object> values, string key) => Find(values, key) as string;
+
+    private static long Integer(IReadOnlyDictionary<string, object> values, string key) => Convert.ToInt64(values[key]);
+
+    private static double Number(IReadOnlyDictionary<string, object> values, string key) =>
+        Assert.IsType<double>(values[key]);
+
+    private static MediaPreviewArtifact? Cover(IReadOnlyDictionary<string, object> values) =>
+        Find(values, MetadataPropertyNames.Preview) as MediaPreviewArtifact;
 
     private static int LongestEdge(byte[] png)
     {

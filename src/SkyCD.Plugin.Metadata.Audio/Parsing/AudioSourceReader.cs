@@ -7,7 +7,7 @@ using SkyCD.Plugin.Metadata.Audio.Exceptions;
 namespace SkyCD.Plugin.Metadata.Audio.Parsing;
 
 /// <summary>
-/// Bounded random-access reader over the host's <see cref="IMediaSource"/>.
+/// Bounded random-access reader over the host's <see cref="MetadataGatheringInput"/>.
 /// </summary>
 /// <remarks>
 /// Audio tags live at the head and tail of a file while the file itself can be hundreds of megabytes, so
@@ -17,14 +17,12 @@ namespace SkyCD.Plugin.Metadata.Audio.Parsing;
 /// </remarks>
 internal sealed class AudioSourceReader
 {
-    private readonly IMediaSource source;
+    private readonly MetadataGatheringInput input;
 
-    public AudioSourceReader(IMediaSource source, MediaItem item)
+    public AudioSourceReader(MetadataGatheringInput input)
     {
-        this.source = source ?? throw new ArgumentNullException(nameof(source));
-        ArgumentNullException.ThrowIfNull(item);
-
-        Length = source.Length > 0 ? source.Length : item.Length;
+        this.input = input ?? throw new ArgumentNullException(nameof(input));
+        Length = input.Stream.Length;
         if (Length <= 0)
         {
             throw new AudioDecodeException("the source is empty");
@@ -44,7 +42,11 @@ internal sealed class AudioSourceReader
         }
 
         var clamped = (int)Math.Min(count, Length - offset);
-        return await source.ReadAsync(offset, clamped, cancellationToken).ConfigureAwait(false);
+        using var range = input.OpenFileStream(offset, clamped);
+        var buffer = new byte[clamped];
+        var read = await range.ReadAtLeastAsync(buffer, clamped, false, cancellationToken)
+            .ConfigureAwait(false);
+        return buffer.AsMemory(0, read);
     }
 
     /// <summary>Reads exactly <paramref name="count"/> bytes, or fewer if the source ends first.</summary>

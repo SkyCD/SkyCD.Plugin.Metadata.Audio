@@ -23,21 +23,12 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private readonly AudioPluginOptions options;
 
@@ -54,65 +45,63 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
     public MediaDescriptor Descriptor =>
         new(AudioSchema.Extensions, AudioSchema.ContentTypes, AudioSchema.Metadata);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var probe = await AudioProber.ProbeAsync(item, source, options, cancellationToken).ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.8));
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
 
-        var values = new List<MediaMetadataValue>
-        {
-            new(AudioSchema.Container, MediaMetadataType.Text, Text: probe.Container),
-            new(AudioSchema.HasCoverArt, MediaMetadataType.Boolean, Boolean: probe.CoverArt is not null),
-            new(AudioSchema.TagSource, MediaMetadataType.Text, Text: probe.Tags.Source ?? "none")
-        };
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!input.Stream.CanSeek)
+            return MetadataGatheringResult.Skip(SourceId);
 
-        AddText(values, AudioSchema.Codec, probe.Codec);
-        AddText(values, AudioSchema.Title, probe.Tags.Title);
-        AddText(values, AudioSchema.Artist, probe.Tags.Artist);
-        AddText(values, AudioSchema.Album, probe.Tags.Album);
-        AddText(values, AudioSchema.AlbumArtist, probe.Tags.AlbumArtist);
-        AddText(values, AudioSchema.Genre, probe.Tags.Genre);
-        AddText(values, AudioSchema.MusicBrainzRecordingId, probe.Tags.MusicBrainzRecordingId?.ToString("D"));
-        AddInteger(values, AudioSchema.TrackNumber, probe.Tags.TrackNumber);
-        AddInteger(values, AudioSchema.TrackCount, probe.Tags.TrackCount);
-        AddInteger(values, AudioSchema.DiscNumber, probe.Tags.DiscNumber);
-        AddInteger(values, AudioSchema.DiscCount, probe.Tags.DiscCount);
-        AddInteger(values, AudioSchema.Year, probe.Tags.Year);
-        AddInteger(values, AudioSchema.Bitrate, probe.BitrateKbps);
-        AddInteger(values, AudioSchema.SampleRate, probe.SampleRateHz);
-        AddInteger(values, AudioSchema.Channels, probe.Channels);
-        AddInteger(values, AudioSchema.BitDepth, probe.BitDepth);
+        var probe = await AudioProber.ProbeAsync(input, properties, options, cancellationToken).ConfigureAwait(false);
+        input.Progress?.Report(new MediaProgress(0.8));
+
+        properties[AudioSchema.Container] = probe.Container;
+        properties[AudioSchema.HasCoverArt] = probe.CoverArt is not null;
+        properties[AudioSchema.TagSource] = probe.Tags.Source ?? "none";
+
+        AddText(properties, AudioSchema.Codec, probe.Codec);
+        AddText(properties, AudioSchema.Title, probe.Tags.Title);
+        AddText(properties, AudioSchema.Artist, probe.Tags.Artist);
+        AddText(properties, AudioSchema.Album, probe.Tags.Album);
+        AddText(properties, AudioSchema.AlbumArtist, probe.Tags.AlbumArtist);
+        AddText(properties, AudioSchema.Genre, probe.Tags.Genre);
+        AddText(properties, AudioSchema.MusicBrainzRecordingId, probe.Tags.MusicBrainzRecordingId?.ToString("D"));
+        AddInteger(properties, AudioSchema.TrackNumber, probe.Tags.TrackNumber);
+        AddInteger(properties, AudioSchema.TrackCount, probe.Tags.TrackCount);
+        AddInteger(properties, AudioSchema.DiscNumber, probe.Tags.DiscNumber);
+        AddInteger(properties, AudioSchema.DiscCount, probe.Tags.DiscCount);
+        AddInteger(properties, AudioSchema.Year, probe.Tags.Year);
+        AddInteger(properties, AudioSchema.Bitrate, probe.BitrateKbps);
+        AddInteger(properties, AudioSchema.SampleRate, probe.SampleRateHz);
+        AddInteger(properties, AudioSchema.Channels, probe.Channels);
+        AddInteger(properties, AudioSchema.BitDepth, probe.BitDepth);
 
         if (probe.DurationSeconds is > 0)
         {
             // Rounded to milliseconds: enough to be exact for display and sorting, stable as a cache value.
-            values.Add(new MediaMetadataValue(
-                AudioSchema.Duration,
-                MediaMetadataType.Number,
-                Number: Math.Round(probe.DurationSeconds.Value, 3)));
+            properties[AudioSchema.Duration] = Math.Round(probe.DurationSeconds.Value, 3);
         }
 
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(values);
+        input.Progress?.Report(new MediaProgress(1));
+        return MetadataGatheringResult.Success(SourceId);
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private static void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: text));
+            properties[key] = text;
         }
     }
 
-    private static void AddInteger(List<MediaMetadataValue> values, string key, int? number)
+    private static void AddInteger(IDictionary<string, object> properties, string key, int? number)
     {
         if (number is > 0)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Integer, Integer: number));
+            properties[key] = number.Value;
         }
     }
 }

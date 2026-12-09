@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Buffers.Binary;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,27 +20,25 @@ namespace SkyCD.Plugin.Metadata.Audio.Parsing;
 internal static class AudioProber
 {
     public static Task<AudioProbe> ProbeAsync(
-        MediaItem item,
-        IMediaSource source,
+        MetadataGatheringInput input,
+        IDictionary<string, object> properties,
         AudioPluginOptions options,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
 
-        return ProbeCoreAsync(item, source, cancellationToken);
+        return ProbeCoreAsync(input, properties, cancellationToken);
     }
 
     private static async Task<AudioProbe> ProbeCoreAsync(
-        MediaItem item,
-        IMediaSource source,
+        MetadataGatheringInput input,
+        IDictionary<string, object> properties,
         CancellationToken cancellationToken)
     {
-        var reader = new AudioSourceReader(source, item);
+        var reader = new AudioSourceReader(input);
         var header = await reader.ReadAsync(0, 36, cancellationToken).ConfigureAwait(false);
-        var container = DetectContainer(header.Span, item.Extension);
+        var container = DetectContainer(header.Span, System.IO.Path.GetExtension(input.FileName) ?? string.Empty);
         if (header.Length >= 10 && StartsWith(header.Span, 0, "ID3"u8))
         {
             // ID3 can precede raw AAC and FLAC as well as MPEG audio.
@@ -56,7 +55,7 @@ internal static class AudioProber
 
         if (container.Length == 0)
         {
-            container = FromContentType(item.ContentType);
+            container = FromContentType(properties.TryGetValue("ContentType", out var value) ? value as string : null);
         }
         if (container.Length == 0)
         {

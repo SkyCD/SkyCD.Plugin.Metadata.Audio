@@ -70,28 +70,28 @@ public static class AudioSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Title, MediaMetadataType.Text),
-        new MediaMetadataField(Artist, MediaMetadataType.Text),
-        new MediaMetadataField(Album, MediaMetadataType.Text),
-        new MediaMetadataField(AlbumArtist, MediaMetadataType.Text),
-        new MediaMetadataField(Genre, MediaMetadataType.Text),
-        new MediaMetadataField(MusicBrainzRecordingId, MediaMetadataType.Text),
-        new MediaMetadataField(TrackNumber, MediaMetadataType.Integer),
-        new MediaMetadataField(TrackCount, MediaMetadataType.Integer),
-        new MediaMetadataField(DiscNumber, MediaMetadataType.Integer),
-        new MediaMetadataField(DiscCount, MediaMetadataType.Integer),
-        new MediaMetadataField(Year, MediaMetadataType.Integer),
-        new MediaMetadataField(Duration, MediaMetadataType.Number, "s"),
-        new MediaMetadataField(Bitrate, MediaMetadataType.Integer, "kbps"),
-        new MediaMetadataField(SampleRate, MediaMetadataType.Integer, "Hz"),
-        new MediaMetadataField(Channels, MediaMetadataType.Integer),
-        new MediaMetadataField(BitDepth, MediaMetadataType.Integer, "bit"),
-        new MediaMetadataField(Codec, MediaMetadataType.Text),
-        new MediaMetadataField(Container, MediaMetadataType.Text),
-        new MediaMetadataField(HasCoverArt, MediaMetadataType.Boolean),
-        new MediaMetadataField(TagSource, MediaMetadataType.Text)
+        new MediaMetadataField(Title),
+        new MediaMetadataField(Artist),
+        new MediaMetadataField(Album),
+        new MediaMetadataField(AlbumArtist),
+        new MediaMetadataField(Genre),
+        new MediaMetadataField(MusicBrainzRecordingId),
+        new MediaMetadataField(TrackNumber),
+        new MediaMetadataField(TrackCount),
+        new MediaMetadataField(DiscNumber),
+        new MediaMetadataField(DiscCount),
+        new MediaMetadataField(Year),
+        new MediaMetadataField(Duration, "s"),
+        new MediaMetadataField(Bitrate, "kbps"),
+        new MediaMetadataField(SampleRate, "Hz"),
+        new MediaMetadataField(Channels),
+        new MediaMetadataField(BitDepth, "bit"),
+        new MediaMetadataField(Codec),
+        new MediaMetadataField(Container),
+        new MediaMetadataField(HasCoverArt),
+        new MediaMetadataField(TagSource)
     ]);
 
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }

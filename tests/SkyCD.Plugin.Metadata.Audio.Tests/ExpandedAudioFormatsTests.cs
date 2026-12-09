@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Buffers.Binary;
 using System.IO;
@@ -38,14 +39,14 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, "." + extension, null);
 
-        Assert.Equal(container, result.Values.Single(value => value.Key == AudioSchema.Container).Text);
-        Assert.Equal(codec, result.Values.SingleOrDefault(value => value.Key == AudioSchema.Codec)?.Text);
+        Assert.Equal(container, AudioMetadataPluginTests.Text(result, AudioSchema.Container));
+        Assert.Equal(codec, AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
         Assert.Equal(extension == "voc" ? 47619 : 48000,
-            result.Values.Single(value => value.Key == AudioSchema.SampleRate).Integer);
-        Assert.Equal(1, result.Values.Single(value => value.Key == AudioSchema.Channels).Integer);
+            AudioMetadataPluginTests.Integer(result, AudioSchema.SampleRate));
+        Assert.Equal(1, AudioMetadataPluginTests.Integer(result, AudioSchema.Channels));
         if (hasTitle)
         {
-            Assert.Equal("Fixture Title", result.Values.Single(value => value.Key == AudioSchema.Title).Text);
+            Assert.Equal("Fixture Title", AudioMetadataPluginTests.Text(result, AudioSchema.Title));
         }
     }
 
@@ -96,11 +97,9 @@ public sealed class ExpandedAudioFormatsTests
         BinaryPrimitives.WriteInt32LittleEndian(audio.AsSpan(wav.Length + 4), tag.Length);
         tag.CopyTo(audio, wav.Length + 8);
 
-        var result = await new AudioCoverArtPlugin().GeneratePreviewAsync(
-            new MediaItem(".wav", "audio/wav", audio.Length),
-            new ByteArrayMediaSource(audio), null, CancellationToken.None);
+        var result = await AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(), ".wav", "audio/wav", new ByteArrayMetadataStream(audio), CancellationToken.None);
 
-        var cover = Assert.Single(result.Artifacts);
+        var cover = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/jpeg", cover.ContentType);
         Assert.Equal(AudioFixtures.JpegBytes, cover.Data.ToArray());
     }
