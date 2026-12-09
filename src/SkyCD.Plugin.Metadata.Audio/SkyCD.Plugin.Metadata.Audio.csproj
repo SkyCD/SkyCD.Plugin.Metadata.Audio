@@ -9,6 +9,7 @@
     </ItemGroup>
     <ItemGroup>
         <!-- MIT: decoding and down-scaling Cover Art Archive images to the configured disc/track cover size. -->
+        <PackageReference Include="SkyCD.Plugin.Imaging" Version="0.1.0"/>
         <PackageReference Include="SkiaSharp" Version="3.119.4"/>
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4"/>
         <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4"/>

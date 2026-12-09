@@ -1,7 +1,7 @@
 using System;
 using SkiaSharp;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.Plugin.Preview.Export;
+using SkyCD.Plugin.Imaging;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
 
