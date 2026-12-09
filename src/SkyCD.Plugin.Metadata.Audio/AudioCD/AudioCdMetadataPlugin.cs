@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// capability is discovered from assembly metadata, keeps the host responsive by bounding every request, and
 /// answers null for offline mode, unreadable drives and unmatched discs.
 /// </summary>
-public sealed class AudioCdMetadataPlugin : IMetadataGatherer, IPluginLoggerConsumer
+public sealed class AudioCdMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => "SkyCD.Plugin.Metadata.Audio";
     public string DisplayName => "Audio Cd Metadata";
@@ -48,13 +48,12 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer, IPluginLoggerCons
     private readonly IDiscTocReader tocReader;
     private readonly Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory;
 
-    private IPluginLogger? logger;
+    private readonly ILogger? logger;
 
-    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
-
-    public AudioCdMetadataPlugin(IHttpClient http)
+    public AudioCdMetadataPlugin(IHttpClient http, ILogger? logger = null)
         : this(new PlatformDiscTocReader(), settings => CreateResolver(settings, http))
     {
+        this.logger = logger;
     }
 
     public AudioCdMetadataPlugin(IDiscTocReader tocReader,
