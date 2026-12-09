@@ -41,26 +41,28 @@ public static class AudioCdSchema
 
     public static MediaMetadataSchema Disc { get; } = new(DiscSchemaId, DiscSchemaVersion,
     [
-        new MediaMetadataField(Album, MediaMetadataType.Text),
-        new MediaMetadataField(Artist, MediaMetadataType.Text),
-        new MediaMetadataField(AlbumArtist, MediaMetadataType.Text),
-        new MediaMetadataField(Year, MediaMetadataType.Integer),
-        new MediaMetadataField(Genre, MediaMetadataType.Text),
-        new MediaMetadataField(Country, MediaMetadataType.Text),
-        new MediaMetadataField(Label, MediaMetadataType.Text),
-        new MediaMetadataField(TrackCount, MediaMetadataType.Integer),
-        new MediaMetadataField(MusicBrainzDiscId, MediaMetadataType.Text),
-        new MediaMetadataField(CddbDiscId, MediaMetadataType.Text),
-        new MediaMetadataField(Source, MediaMetadataType.Text)
+        new MediaMetadataField(Album),
+        new MediaMetadataField(Artist),
+        new MediaMetadataField(AlbumArtist),
+        new MediaMetadataField(Year),
+        new MediaMetadataField(Genre),
+        new MediaMetadataField(Country),
+        new MediaMetadataField(Label),
+        new MediaMetadataField(TrackCount),
+        new MediaMetadataField(MusicBrainzDiscId),
+        new MediaMetadataField(CddbDiscId),
+        new MediaMetadataField(Source),
+        new MediaMetadataField(MetadataPropertyNames.Preview)
     ]);
 
     public static MediaMetadataSchema Track { get; } = new(TrackSchemaId, TrackSchemaVersion,
     [
-        new MediaMetadataField(Title, MediaMetadataType.Text),
-        new MediaMetadataField(Artist, MediaMetadataType.Text),
-        new MediaMetadataField(Album, MediaMetadataType.Text),
-        new MediaMetadataField(TrackNumber, MediaMetadataType.Integer),
-        new MediaMetadataField(Length, MediaMetadataType.Number, "s")
+        new MediaMetadataField(Title),
+        new MediaMetadataField(Artist),
+        new MediaMetadataField(Album),
+        new MediaMetadataField(TrackNumber),
+        new MediaMetadataField(Length, "s"),
+        new MediaMetadataField(MetadataPropertyNames.Preview)
     ]);
 
     /// <summary>The extension Windows uses for the virtual track entries of a mounted audio CD.</summary>

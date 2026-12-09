@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,7 +20,7 @@ public class AudioCoverArtPluginTests
         Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
         Assert.Equal("skycd.audio.preview", descriptor.Schema.Id);
         Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Empty(descriptor.Schema.Fields);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
@@ -27,7 +28,7 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.Mp3(), ".mp3", "audio/mpeg");
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/jpeg", artifact.ContentType);
         Assert.Equal(AudioFixtures.JpegBytes, artifact.Data.ToArray());
     }
@@ -37,7 +38,7 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.Flac(), ".flac", "audio/flac");
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/jpeg", artifact.ContentType);
         Assert.Equal(AudioFixtures.JpegBytes, artifact.Data.ToArray());
     }
@@ -47,7 +48,7 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.OggVorbis(), ".ogg", "audio/ogg");
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.Equal(AudioFixtures.PngBytes, artifact.Data.ToArray());
     }
@@ -57,7 +58,7 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.M4a(), ".m4a", "audio/mp4");
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.Equal(AudioFixtures.PngBytes, artifact.Data.ToArray());
     }
@@ -67,7 +68,7 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.Mp3WithoutTags(), ".mp3", "audio/mpeg");
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -76,10 +77,8 @@ public class AudioCoverArtPluginTests
         var audio = AudioFixtures.Mp3();
 
         // The cover is withheld rather than truncated or re-encoded, so nothing misleading is stored...
-        var preview = await new AudioCoverArtPlugin(new AudioPluginOptions(maxCoverArtBytes: 4))
-            .GeneratePreviewAsync(new MediaItem(".mp3", "audio/mpeg", audio.Length),
-                new ByteArrayMediaSource(audio), null, CancellationToken.None);
-        Assert.Empty(preview.Artifacts);
+        var preview = await AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(new AudioPluginOptions(maxCoverArtBytes: 4)), ".mp3", "audio/mpeg", new ByteArrayMetadataStream(audio), CancellationToken.None);
+        Assert.Null(preview);
 
         // ...and the metadata still says the source carries art, which is the honest "too large" state.
         var metadata = await AudioMetadataPluginTests.ExtractAsync(audio, ".mp3", "audio/mpeg");
@@ -97,20 +96,15 @@ public class AudioCoverArtPluginTests
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var audio = AudioFixtures.Mp3();
-        var source = new ByteArrayMediaSource(audio);
+        var source = new ByteArrayMetadataStream(audio);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AudioCoverArtPlugin().GeneratePreviewAsync(
-            new MediaItem(".mp3", "audio/mpeg", audio.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(), ".mp3", "audio/mpeg", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
 
-    private static async Task<MediaPreviewResult> RenderAsync(byte[] audio, string extension, string contentType) =>
-        await new AudioCoverArtPlugin().GeneratePreviewAsync(
-            new MediaItem(extension, contentType, audio.Length),
-            new ByteArrayMediaSource(audio),
-            progress: null,
-            CancellationToken.None);
+    private static async Task<MediaPreviewArtifact?> RenderAsync(byte[] audio, string extension, string contentType) =>
+        await AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(), extension, contentType, new ByteArrayMetadataStream(audio), CancellationToken.None);
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Linq;
@@ -22,8 +23,7 @@ public class AudioMetadataPluginTests
         Assert.Equal(AudioSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.audio.metadata", descriptor.Schema.Id);
         Assert.Equal(2, descriptor.Schema.Version);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == "MusicBrainzRecordingId" &&
-            field.Type == MediaMetadataType.Text);
+        Assert.Contains(descriptor.Schema.Fields, field => field.Key == "MusicBrainzRecordingId");
         Assert.Contains(descriptor.Extensions, extension => extension == ".mp3");
         Assert.Contains(descriptor.Extensions, extension => extension == ".flac");
         Assert.Contains(descriptor.Extensions, extension => extension == ".ogg");
@@ -341,12 +341,11 @@ public class AudioMetadataPluginTests
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var audio = AudioFixtures.Mp3();
-        var source = new ByteArrayMediaSource(audio);
+        var source = new ByteArrayMetadataStream(audio);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AudioMetadataPlugin().ExtractAsync(
-            new MediaItem(".mp3", "audio/mpeg", audio.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new AudioMetadataPlugin(), ".mp3", "audio/mpeg", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -356,10 +355,9 @@ public class AudioMetadataPluginTests
     {
         // A FLAC whose audio payload dwarfs its metadata: reading tags must not charge for the whole file.
         var audio = AudioFixtures.Flac(audioBytes: 8 * 1024 * 1024);
-        var source = new ByteArrayMediaSource(audio);
+        var source = new ByteArrayMetadataStream(audio);
 
-        var result = await new AudioMetadataPlugin().ExtractAsync(
-            new MediaItem(".flac", "audio/flac", audio.Length), source, null, CancellationToken.None);
+        var result = await GatherAsync(new AudioMetadataPlugin(), ".flac", "audio/flac", source, CancellationToken.None);
 
         Assert.Equal("Flac Title", Text(result, AudioSchema.Title));
         Assert.True(source.ChargedBytes < audio.Length / 4,
@@ -370,10 +368,9 @@ public class AudioMetadataPluginTests
     public async Task ExhaustedHostBudget_SurfacesAsAProviderFailure()
     {
         var audio = AudioFixtures.Mp3();
-        var source = new ByteArrayMediaSource(audio, budget: 4);
+        var source = new ByteArrayMetadataStream(audio, budget: 4);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new AudioMetadataPlugin().ExtractAsync(
-            new MediaItem(".mp3", "audio/mpeg", audio.Length), source, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => GatherAsync(new AudioMetadataPlugin(), ".mp3", "audio/mpeg", source, CancellationToken.None));
     }
 
     [Fact]
@@ -388,16 +385,8 @@ public class AudioMetadataPluginTests
         {
             var result = await ExtractAsync(audio, ".mp3", null);
 
-            Assert.NotEmpty(result.Values);
-            foreach (var value in result.Values)
-            {
-                var field = schema.Fields.SingleOrDefault(candidate => candidate.Key == value.Key);
-                Assert.NotNull(field);
-                Assert.Equal(field!.Type, value.Type);
-            }
-
-            Assert.Equal(result.Values.Count,
-                result.Values.Select(value => value.Key).Distinct(StringComparer.Ordinal).Count());
+            Assert.NotEmpty(result);
+            Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
         }
     }
 
@@ -412,22 +401,38 @@ public class AudioMetadataPluginTests
         Assert.Equal(before, audio);
     }
 
-    internal static Task<MediaExtractionResult> ExtractAsync(byte[] audio, string extension, string? contentType) =>
-        new AudioMetadataPlugin().ExtractAsync(
-            new MediaItem(extension, contentType, audio.Length),
-            new ByteArrayMediaSource(audio),
-            progress: null,
-            CancellationToken.None);
+    internal static Task<Dictionary<string, object>> ExtractAsync(byte[] audio, string extension, string? contentType) =>
+        GatherAsync(new AudioMetadataPlugin(), extension, contentType, new ByteArrayMetadataStream(audio), CancellationToken.None);
 
-    internal static string? Text(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Text;
+    internal static async Task<MediaPreviewArtifact?> GetCoverAsync(AudioCoverArtPlugin plugin, string extension,
+        string? contentType, ByteArrayMetadataStream source, CancellationToken token)
+    {
+        var properties = await GatherAsync(plugin, extension, contentType, source, token);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+    }
 
-    internal static long? Integer(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Integer;
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+        string? contentType, ByteArrayMetadataStream source, CancellationToken token)
+    {
+        using (source)
+        using (var input = new MetadataGatheringInput("fixture" + extension, source))
+        {
+            var properties = new Dictionary<string, object>();
+            if (contentType is not null) properties["ContentType"] = contentType;
+            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
+            properties.Remove("ContentType");
+            return properties;
+        }
+    }
 
-    internal static double? Number(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Number;
+    internal static string? Text(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as string;
 
-    internal static bool? Boolean(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Boolean;
+    internal static long? Integer(Dictionary<string, object> properties, string key) =>
+        properties.TryGetValue(key, out var value) ? Convert.ToInt64(value) : null;
+
+    internal static double? Number(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as double?;
+    internal static bool? Boolean(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as bool?;
 }

@@ -33,6 +33,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     public async Task<MediaTargetCapture?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
+        IDictionary<string, object> properties,
         CancellationToken cancellationToken, IPluginLogger? logger = null)
     {
         if (settings.Offline || settings.Sources.Count == 0)
@@ -50,12 +51,15 @@ public sealed class AudioCdMetadataResolver
             return null;
         }
 
-        var discValues = BuildDiscValues(disc, toc, musicBrainzDiscId, cddbDiscId, settings);
         var (discCover, trackCover) = await ResolveCoversAsync(disc.MusicBrainzReleaseId, settings, cancellationToken, logger)
             .ConfigureAwait(false);
         var tracks = BuildTracks(disc, toc, settings, trackCover);
 
-        return new MediaTargetCapture(AudioCdSchema.Disc, discValues, AudioCdSchema.Track, tracks, discCover);
+        WriteDiscProperties(properties, disc, toc, musicBrainzDiscId, cddbDiscId, settings);
+        if (discCover is not null)
+            properties[MetadataPropertyNames.Preview] = discCover;
+
+        return new MediaTargetCapture(AudioCdSchema.Disc, AudioCdSchema.Track, tracks);
     }
 
     private async Task<DiscMetadata?> LookupAsync(string musicBrainzDiscId, DiscToc toc, string cddbDiscId,
@@ -133,10 +137,9 @@ public sealed class AudioCdMetadataResolver
         return (discCover, trackCover);
     }
 
-    private static List<MediaMetadataValue> BuildDiscValues(DiscMetadata disc, DiscToc toc, string musicBrainzDiscId,
+    private static void WriteDiscProperties(IDictionary<string, object> values, DiscMetadata disc, DiscToc toc, string musicBrainzDiscId,
         string cddbDiscId, AudioCdSettings settings)
     {
-        var values = new List<MediaMetadataValue>();
         AddText(values, AudioCdSchema.Album, disc.Album);
 
         if (settings.DiscArtistTags)
@@ -147,18 +150,16 @@ public sealed class AudioCdMetadataResolver
 
         if (disc.Year is { } year)
         {
-            values.Add(new MediaMetadataValue(AudioCdSchema.Year, MediaMetadataType.Integer, Integer: year));
+            values[AudioCdSchema.Year] = year;
         }
 
         AddText(values, AudioCdSchema.Genre, disc.Genre);
         AddText(values, AudioCdSchema.Country, disc.Country);
         AddText(values, AudioCdSchema.Label, disc.Label);
-        values.Add(new MediaMetadataValue(AudioCdSchema.TrackCount, MediaMetadataType.Integer,
-            Integer: toc.TrackCount));
+        values[AudioCdSchema.TrackCount] = toc.TrackCount;
         AddText(values, AudioCdSchema.MusicBrainzDiscId, musicBrainzDiscId);
         AddText(values, AudioCdSchema.CddbDiscId, cddbDiscId);
         AddText(values, AudioCdSchema.Source, disc.SourceKey);
-        return values;
     }
 
     private static IReadOnlyList<MediaTargetPart> BuildTracks(DiscMetadata disc, DiscToc toc,
@@ -171,7 +172,7 @@ public sealed class AudioCdMetadataResolver
             var number = toc.FirstTrack + index;
             var source = index < disc.Tracks.Count ? disc.Tracks[index] : null;
 
-            var values = new List<MediaMetadataValue>();
+            var values = new Dictionary<string, object>();
             AddText(values, AudioCdSchema.Title, source?.Title);
             if (settings.TrackArtistTags)
             {
@@ -179,27 +180,28 @@ public sealed class AudioCdMetadataResolver
             }
 
             AddText(values, AudioCdSchema.Album, disc.Album);
-            values.Add(new MediaMetadataValue(AudioCdSchema.TrackNumber, MediaMetadataType.Integer,
-                Integer: number));
+            values[AudioCdSchema.TrackNumber] = number;
 
             var endFrame = index + 1 < toc.TrackOffsetsFrames.Count
                 ? toc.TrackOffsetsFrames[index + 1]
                 : toc.LeadOutFrames;
             var lengthSeconds = Math.Round((endFrame - toc.TrackOffsetsFrames[index]) / 75d, 3);
-            values.Add(new MediaMetadataValue(AudioCdSchema.Length, MediaMetadataType.Number,
-                Number: lengthSeconds));
+            values[AudioCdSchema.Length] = lengthSeconds;
 
-            tracks.Add(new MediaTargetPart(number, values, settings.TrackCovers ? cover : null));
+            if (settings.TrackCovers && cover is not null)
+                values[MetadataPropertyNames.Preview] = cover;
+
+            tracks.Add(new MediaTargetPart(number, values));
         }
 
         return tracks;
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? value)
+    private static void AddText(IDictionary<string, object> values, string key, string? value)
     {
         if (!string.IsNullOrWhiteSpace(value))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: value));
+            values[key] = value;
         }
     }
 

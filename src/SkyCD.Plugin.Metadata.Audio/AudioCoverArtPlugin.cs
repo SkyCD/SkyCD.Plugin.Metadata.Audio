@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -17,8 +18,20 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// exists, so a host can say the cover was too large instead of implying there is none. Sources with no
 /// embedded picture produce an empty artifact list, which is the explicit "no cover art" state.
 /// </remarks>
-public sealed class AudioCoverArtPlugin : IMediaPreviewCapability
+public sealed class AudioCoverArtPlugin : IMetadataGatherer
 {
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Audio Cover Art";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
     private readonly AudioPluginOptions options;
 
     public AudioCoverArtPlugin()
@@ -34,23 +47,28 @@ public sealed class AudioCoverArtPlugin : IMediaPreviewCapability
     public MediaDescriptor Descriptor =>
         new(AudioSchema.Extensions, AudioSchema.ContentTypes, AudioSchema.Preview);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var probe = await AudioProber.ProbeAsync(item, source, options, cancellationToken).ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.9));
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!input.Stream.CanSeek)
+            return MetadataGatheringResult.Skip(SourceId);
+
+        var probe = await AudioProber.ProbeAsync(input, properties, options, cancellationToken).ConfigureAwait(false);
+        input.Progress?.Report(new MediaProgress(0.9));
 
         var cover = probe.CoverArt;
         if (cover is null || cover.Data.Length == 0 || cover.Data.Length > options.MaxCoverArtBytes)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        progress?.Report(new MediaProgress(1));
-        return new MediaPreviewResult([new MediaPreviewArtifact(cover.ContentType, cover.Data)]);
+        input.Progress?.Report(new MediaProgress(1));
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(cover.ContentType, cover.Data);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }
