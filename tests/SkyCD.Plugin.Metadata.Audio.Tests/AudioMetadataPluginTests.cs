@@ -36,23 +36,23 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.Mp3(frameCount: 4), ".mp3", "audio/mpeg");
 
-        Assert.Equal("Test Title", Text(result, AudioSchema.Title));
-        Assert.Equal("Test Artist", Text(result, AudioSchema.Artist));
-        Assert.Equal("Test Album", Text(result, AudioSchema.Album));
-        Assert.Equal("Rock", Text(result, AudioSchema.Genre));
-        Assert.Equal(3L, Integer(result, AudioSchema.TrackNumber));
-        Assert.Equal(12L, Integer(result, AudioSchema.TrackCount));
-        Assert.Equal(1L, Integer(result, AudioSchema.DiscNumber));
-        Assert.Equal(2L, Integer(result, AudioSchema.DiscCount));
-        Assert.Equal(2021L, Integer(result, AudioSchema.Year));
+        Assert.Equal("Test Title", Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("Test Artist", Text(result, KnownPropertyKeys.Artist));
+        Assert.Equal("Test Album", Text(result, KnownPropertyKeys.Album));
+        Assert.Equal("Rock", Text(result, KnownPropertyKeys.Genre));
+        Assert.Equal(3L, Integer(result, KnownPropertyKeys.TrackNumber));
+        Assert.Equal(12L, Integer(result, KnownPropertyKeys.TrackCount));
+        Assert.Equal(1L, Integer(result, KnownPropertyKeys.DiscNumber));
+        Assert.Equal(2L, Integer(result, KnownPropertyKeys.DiscCount));
+        Assert.Equal(2021L, Integer(result, KnownPropertyKeys.Year));
 
-        Assert.Equal("mp3", Text(result, AudioSchema.Container));
-        Assert.Equal("mp3", Text(result, AudioSchema.AudioCodec));
-        Assert.Equal(44100L, Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(2L, Integer(result, AudioSchema.Channels));
-        Assert.Equal(128L, Integer(result, AudioSchema.Bitrate));
-        Assert.Equal("id3v2.3", Text(result, AudioSchema.TagSource));
-        Assert.True(Boolean(result, AudioSchema.HasCoverArt));
+        Assert.Equal("mp3", Text(result, KnownPropertyKeys.Container));
+        Assert.Equal("mp3", Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal(44100L, Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(2L, Integer(result, KnownPropertyKeys.Channels));
+        Assert.Equal(128L, Integer(result, KnownPropertyKeys.Bitrate));
+        Assert.Equal("id3v2.3", Text(result, KnownPropertyKeys.TagSource));
+        Assert.True(Boolean(result, KnownPropertyKeys.HasCoverArt));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.Mp3(frameCount: 100), ".mp3", "audio/mpeg");
 
-        Assert.Equal(Math.Round(AudioFixtures.MpegDuration(100), 3), Number(result, AudioSchema.Duration));
+        Assert.Equal(Math.Round(AudioFixtures.MpegDuration(100), 3), Number(result, KnownPropertyKeys.Duration));
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class AudioMetadataPluginTests
         var audio = AudioFixtures.Mp3(frameCount: 100, withXing: false, withId3v1: false);
         var result = await ExtractAsync(audio, ".mp3", "audio/mpeg");
 
-        var duration = Number(result, AudioSchema.Duration);
+        var duration = Number(result, KnownPropertyKeys.Duration);
         Assert.NotNull(duration);
         Assert.True(duration > 2.0 && duration < 3.2,
             $"The CBR estimate {duration}s is not near the true {AudioFixtures.MpegDuration(100):0.###}s.");
@@ -84,9 +84,9 @@ public class AudioMetadataPluginTests
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture);
         var result = await ExtractAsync(await File.ReadAllBytesAsync(path), ".mp3", "audio/mpeg");
 
-        Assert.Equal(2, Number(result, AudioSchema.Duration));
-        Assert.Equal(sampleRate, Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(1, Integer(result, AudioSchema.Channels));
+        Assert.Equal(2, Number(result, KnownPropertyKeys.Duration));
+        Assert.Equal(sampleRate, Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(1, Integer(result, KnownPropertyKeys.Channels));
     }
 
     // ISO-8859-1 cannot represent the coffee emoji, so that case uses a Latin-1-safe string; the point of the
@@ -104,8 +104,8 @@ public class AudioMetadataPluginTests
 
         var result = await ExtractAsync(audio, ".mp3", "audio/mpeg");
 
-        Assert.Equal(expectedTitle, Text(result, AudioSchema.Title));
-        Assert.Equal("Ærøskøbing", Text(result, AudioSchema.Artist));
+        Assert.Equal(expectedTitle, Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("Ærøskøbing", Text(result, KnownPropertyKeys.Artist));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class AudioMetadataPluginTests
 
         var result = await ExtractAsync(audio, ".mp3", "audio/mpeg");
 
-        Assert.Equal("First Artist; Second Artist", Text(result, AudioSchema.Artist));
+        Assert.Equal("First Artist; Second Artist", Text(result, KnownPropertyKeys.Artist));
     }
 
     [Fact]
@@ -123,13 +123,13 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.Mp3WithApeTags(), ".mp3", "audio/mpeg");
 
-        Assert.Equal("ape", Text(result, AudioSchema.TagSource));
-        Assert.Equal("Ape Title", Text(result, AudioSchema.Title));
-        Assert.Equal("Ape Artist", Text(result, AudioSchema.Artist));
-        Assert.Equal("Ape Album", Text(result, AudioSchema.Album));
-        Assert.Equal(2003L, Integer(result, AudioSchema.Year));
-        Assert.Equal(4L, Integer(result, AudioSchema.TrackNumber));
-        Assert.Equal(8L, Integer(result, AudioSchema.TrackCount));
+        Assert.Equal("ape", Text(result, KnownPropertyKeys.TagSource));
+        Assert.Equal("Ape Title", Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("Ape Artist", Text(result, KnownPropertyKeys.Artist));
+        Assert.Equal("Ape Album", Text(result, KnownPropertyKeys.Album));
+        Assert.Equal(2003L, Integer(result, KnownPropertyKeys.Year));
+        Assert.Equal(4L, Integer(result, KnownPropertyKeys.TrackNumber));
+        Assert.Equal(8L, Integer(result, KnownPropertyKeys.TrackCount));
     }
 
     [Fact]
@@ -137,13 +137,13 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.Mp3WithId3v1Only(), ".mp3", "audio/mpeg");
 
-        Assert.Equal("Tail Title", Text(result, AudioSchema.Title));
-        Assert.Equal("Tail Artist", Text(result, AudioSchema.Artist));
-        Assert.Equal("Tail Album", Text(result, AudioSchema.Album));
-        Assert.Equal(1999L, Integer(result, AudioSchema.Year));
-        Assert.Equal(7L, Integer(result, AudioSchema.TrackNumber));
-        Assert.Equal("Rock", Text(result, AudioSchema.Genre));
-        Assert.Equal("id3v1", Text(result, AudioSchema.TagSource));
+        Assert.Equal("Tail Title", Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("Tail Artist", Text(result, KnownPropertyKeys.Artist));
+        Assert.Equal("Tail Album", Text(result, KnownPropertyKeys.Album));
+        Assert.Equal(1999L, Integer(result, KnownPropertyKeys.Year));
+        Assert.Equal(7L, Integer(result, KnownPropertyKeys.TrackNumber));
+        Assert.Equal("Rock", Text(result, KnownPropertyKeys.Genre));
+        Assert.Equal("id3v1", Text(result, KnownPropertyKeys.TagSource));
     }
 
     [Fact]
@@ -151,15 +151,15 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.Mp3WithoutTags(), ".mp3", "audio/mpeg");
 
-        Assert.Equal("none", Text(result, AudioSchema.TagSource));
-        Assert.Null(Text(result, AudioSchema.Title));
-        Assert.Null(Text(result, AudioSchema.Artist));
-        Assert.Null(Integer(result, AudioSchema.Year));
-        Assert.False(Boolean(result, AudioSchema.HasCoverArt));
+        Assert.Equal("none", Text(result, KnownPropertyKeys.TagSource));
+        Assert.Null(Text(result, KnownPropertyKeys.Title));
+        Assert.Null(Text(result, KnownPropertyKeys.Artist));
+        Assert.Null(Integer(result, KnownPropertyKeys.Year));
+        Assert.False(Boolean(result, KnownPropertyKeys.HasCoverArt));
 
         // Stream facts and provenance are always known, so they are always present.
-        Assert.Equal("mp3", Text(result, AudioSchema.Container));
-        Assert.Equal(44100L, Integer(result, AudioSchema.SampleRate));
+        Assert.Equal("mp3", Text(result, KnownPropertyKeys.Container));
+        Assert.Equal(44100L, Integer(result, KnownPropertyKeys.SampleRate));
     }
 
     [Fact]
@@ -169,24 +169,24 @@ public class AudioMetadataPluginTests
             AudioFixtures.Flac(sampleRate: 96000, channels: 6, bitDepth: 24, totalSamples: 960000),
             ".flac", "audio/flac");
 
-        Assert.Equal("flac", Text(result, AudioSchema.Container));
-        Assert.Equal("flac", Text(result, AudioSchema.AudioCodec));
-        Assert.Equal(96000L, Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(6L, Integer(result, AudioSchema.Channels));
-        Assert.Equal(24L, Integer(result, AudioSchema.BitDepth));
-        Assert.Equal(10.0, Number(result, AudioSchema.Duration));
+        Assert.Equal("flac", Text(result, KnownPropertyKeys.Container));
+        Assert.Equal("flac", Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal(96000L, Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(6L, Integer(result, KnownPropertyKeys.Channels));
+        Assert.Equal(24L, Integer(result, KnownPropertyKeys.BitDepth));
+        Assert.Equal(10.0, Number(result, KnownPropertyKeys.Duration));
 
-        Assert.Equal("Flac Title", Text(result, AudioSchema.Title));
-        Assert.Equal("Flac Artist", Text(result, AudioSchema.Artist));
-        Assert.Equal("Flac Album", Text(result, AudioSchema.Album));
-        Assert.Equal("Ambient", Text(result, AudioSchema.Genre));
-        Assert.Equal(5L, Integer(result, AudioSchema.TrackNumber));
-        Assert.Equal(11L, Integer(result, AudioSchema.TrackCount));
-        Assert.Equal(2L, Integer(result, AudioSchema.DiscNumber));
-        Assert.Equal(3L, Integer(result, AudioSchema.DiscCount));
-        Assert.Equal(2019L, Integer(result, AudioSchema.Year));
-        Assert.Equal("vorbis-comment", Text(result, AudioSchema.TagSource));
-        Assert.True(Boolean(result, AudioSchema.HasCoverArt));
+        Assert.Equal("Flac Title", Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("Flac Artist", Text(result, KnownPropertyKeys.Artist));
+        Assert.Equal("Flac Album", Text(result, KnownPropertyKeys.Album));
+        Assert.Equal("Ambient", Text(result, KnownPropertyKeys.Genre));
+        Assert.Equal(5L, Integer(result, KnownPropertyKeys.TrackNumber));
+        Assert.Equal(11L, Integer(result, KnownPropertyKeys.TrackCount));
+        Assert.Equal(2L, Integer(result, KnownPropertyKeys.DiscNumber));
+        Assert.Equal(3L, Integer(result, KnownPropertyKeys.DiscCount));
+        Assert.Equal(2019L, Integer(result, KnownPropertyKeys.Year));
+        Assert.Equal("vorbis-comment", Text(result, KnownPropertyKeys.TagSource));
+        Assert.True(Boolean(result, KnownPropertyKeys.HasCoverArt));
     }
 
     [Theory]
@@ -212,18 +212,18 @@ public class AudioMetadataPluginTests
             AudioFixtures.OggVorbis(sampleRate: 48000, channels: 2, totalSamples: 480000),
             ".ogg", "audio/ogg");
 
-        Assert.Equal("ogg", Text(result, AudioSchema.Container));
-        Assert.Equal("vorbis", Text(result, AudioSchema.AudioCodec));
-        Assert.Equal(48000L, Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(2L, Integer(result, AudioSchema.Channels));
-        Assert.Equal(128L, Integer(result, AudioSchema.Bitrate));
-        Assert.Equal(10.0, Number(result, AudioSchema.Duration));
+        Assert.Equal("ogg", Text(result, KnownPropertyKeys.Container));
+        Assert.Equal("vorbis", Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal(48000L, Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(2L, Integer(result, KnownPropertyKeys.Channels));
+        Assert.Equal(128L, Integer(result, KnownPropertyKeys.Bitrate));
+        Assert.Equal(10.0, Number(result, KnownPropertyKeys.Duration));
 
-        Assert.Equal("Ogg Title", Text(result, AudioSchema.Title));
-        Assert.Equal("Ogg Artist", Text(result, AudioSchema.Artist));
-        Assert.Equal("Ogg Album", Text(result, AudioSchema.Album));
-        Assert.Equal("vorbis-comment", Text(result, AudioSchema.TagSource));
-        Assert.True(Boolean(result, AudioSchema.HasCoverArt));
+        Assert.Equal("Ogg Title", Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("Ogg Artist", Text(result, KnownPropertyKeys.Artist));
+        Assert.Equal("Ogg Album", Text(result, KnownPropertyKeys.Album));
+        Assert.Equal("vorbis-comment", Text(result, KnownPropertyKeys.TagSource));
+        Assert.True(Boolean(result, KnownPropertyKeys.HasCoverArt));
     }
 
     [Fact]
@@ -231,23 +231,23 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.M4a(), ".m4a", "audio/mp4");
 
-        Assert.Equal("mp4", Text(result, AudioSchema.Container));
-        Assert.Equal("aac", Text(result, AudioSchema.AudioCodec));
-        Assert.Equal(4.0, Number(result, AudioSchema.Duration));
-        Assert.Equal(44100L, Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(2L, Integer(result, AudioSchema.Channels));
-        Assert.Equal(16L, Integer(result, AudioSchema.BitDepth));
+        Assert.Equal("mp4", Text(result, KnownPropertyKeys.Container));
+        Assert.Equal("aac", Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal(4.0, Number(result, KnownPropertyKeys.Duration));
+        Assert.Equal(44100L, Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(2L, Integer(result, KnownPropertyKeys.Channels));
+        Assert.Equal(16L, Integer(result, KnownPropertyKeys.BitDepth));
 
-        Assert.Equal("M4a Title", Text(result, AudioSchema.Title));
-        Assert.Equal("M4a Artist", Text(result, AudioSchema.Artist));
-        Assert.Equal("M4a Album", Text(result, AudioSchema.Album));
-        Assert.Equal("M4a Album Artist", Text(result, AudioSchema.AlbumArtist));
-        Assert.Equal(6L, Integer(result, AudioSchema.TrackNumber));
-        Assert.Equal(9L, Integer(result, AudioSchema.TrackCount));
-        Assert.Equal(1L, Integer(result, AudioSchema.DiscNumber));
-        Assert.Equal(2018L, Integer(result, AudioSchema.Year));
-        Assert.Equal("itunes-atom", Text(result, AudioSchema.TagSource));
-        Assert.True(Boolean(result, AudioSchema.HasCoverArt));
+        Assert.Equal("M4a Title", Text(result, KnownPropertyKeys.Title));
+        Assert.Equal("M4a Artist", Text(result, KnownPropertyKeys.Artist));
+        Assert.Equal("M4a Album", Text(result, KnownPropertyKeys.Album));
+        Assert.Equal("M4a Album Artist", Text(result, KnownPropertyKeys.AlbumArtist));
+        Assert.Equal(6L, Integer(result, KnownPropertyKeys.TrackNumber));
+        Assert.Equal(9L, Integer(result, KnownPropertyKeys.TrackCount));
+        Assert.Equal(1L, Integer(result, KnownPropertyKeys.DiscNumber));
+        Assert.Equal(2018L, Integer(result, KnownPropertyKeys.Year));
+        Assert.Equal("itunes-atom", Text(result, KnownPropertyKeys.TagSource));
+        Assert.True(Boolean(result, KnownPropertyKeys.HasCoverArt));
     }
 
     [Fact]
@@ -255,10 +255,10 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.M4a(withTags: false), ".m4a", "audio/mp4");
 
-        Assert.Equal("none", Text(result, AudioSchema.TagSource));
-        Assert.Null(Text(result, AudioSchema.Title));
-        Assert.Equal(4.0, Number(result, AudioSchema.Duration));
-        Assert.Equal(2L, Integer(result, AudioSchema.Channels));
+        Assert.Equal("none", Text(result, KnownPropertyKeys.TagSource));
+        Assert.Null(Text(result, KnownPropertyKeys.Title));
+        Assert.Equal(4.0, Number(result, KnownPropertyKeys.Duration));
+        Assert.Equal(2L, Integer(result, KnownPropertyKeys.Channels));
     }
 
     [Fact]
@@ -266,8 +266,8 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.M4a(codec: "alac", bitDepth: 24), ".m4a", "audio/mp4");
 
-        Assert.Equal("alac", Text(result, AudioSchema.AudioCodec));
-        Assert.Equal(24L, Integer(result, AudioSchema.BitDepth));
+        Assert.Equal("alac", Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal(24L, Integer(result, KnownPropertyKeys.BitDepth));
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public class AudioMetadataPluginTests
 
         var result = await ExtractAsync(audio, ".mp3", "audio/mpeg");
 
-        Assert.Equal("Rock", Text(result, AudioSchema.Genre));
+        Assert.Equal("Rock", Text(result, KnownPropertyKeys.Genre));
     }
 
     [Theory]
@@ -298,7 +298,7 @@ public class AudioMetadataPluginTests
         // Catalogued with the wrong extension but the right MIME type: the bytes still decide.
         var result = await ExtractAsync(audio, ".unknown", contentType);
 
-        Assert.Equal(fileName == "m4a" ? "mp4" : fileName, Text(result, AudioSchema.Container));
+        Assert.Equal(fileName == "m4a" ? "mp4" : fileName, Text(result, KnownPropertyKeys.Container));
     }
 
     [Theory]
@@ -360,7 +360,7 @@ public class AudioMetadataPluginTests
 
         var result = await GatherAsync(new AudioMetadataPlugin(), ".flac", "audio/flac", source, CancellationToken.None);
 
-        Assert.Equal("Flac Title", Text(result, AudioSchema.Title));
+        Assert.Equal("Flac Title", Text(result, KnownPropertyKeys.Title));
         Assert.True(source.ChargedBytes < audio.Length / 4,
             $"Tag reading charged {source.ChargedBytes} of {audio.Length} bytes; it should stay near the header.");
     }

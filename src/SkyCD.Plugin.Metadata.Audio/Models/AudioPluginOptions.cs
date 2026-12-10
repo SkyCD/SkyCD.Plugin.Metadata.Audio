@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 
 namespace SkyCD.Plugin.Metadata.Audio.Models;
@@ -16,7 +17,7 @@ public sealed record AudioPluginOptions
     }
 
     /// <summary>
-    /// Embedded pictures larger than this are reported through <see cref="AudioSchema.HasCoverArt"/> but not
+    /// Embedded pictures larger than this are reported through <see cref="KnownPropertyKeys.HasCoverArt"/> but not
     /// emitted, because the plugin passes cover art through unmodified rather than re-encoding it.
     /// </summary>
     public long MaxCoverArtBytes { get; }

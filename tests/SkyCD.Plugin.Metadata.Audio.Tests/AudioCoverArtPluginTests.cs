@@ -83,7 +83,7 @@ public class AudioCoverArtPluginTests
 
         // ...and the metadata still says the source carries art, which is the honest "too large" state.
         var metadata = await AudioMetadataPluginTests.ExtractAsync(audio, ".mp3", "audio/mpeg");
-        Assert.True(AudioMetadataPluginTests.Boolean(metadata, AudioSchema.HasCoverArt));
+        Assert.True(AudioMetadataPluginTests.Boolean(metadata, KnownPropertyKeys.HasCoverArt));
     }
 
     [Fact]

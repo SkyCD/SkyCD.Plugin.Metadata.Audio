@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -58,31 +59,31 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         var probe = await AudioProber.ProbeAsync(input, properties, options, cancellationToken).ConfigureAwait(false);
         input.Progress?.Report(new MediaProgress(0.8));
 
-        properties[AudioSchema.Container] = probe.Container;
-        properties[AudioSchema.HasCoverArt] = probe.CoverArt is not null;
-        properties[AudioSchema.TagSource] = probe.Tags.Source ?? "none";
+        properties[KnownPropertyKeys.Container] = probe.Container;
+        properties[KnownPropertyKeys.HasCoverArt] = probe.CoverArt is not null;
+        properties[KnownPropertyKeys.TagSource] = probe.Tags.Source ?? "none";
 
-        AddText(properties, AudioSchema.AudioCodec, probe.Codec);
-        AddText(properties, AudioSchema.Title, probe.Tags.Title);
-        AddText(properties, AudioSchema.Artist, probe.Tags.Artist);
-        AddText(properties, AudioSchema.Album, probe.Tags.Album);
-        AddText(properties, AudioSchema.AlbumArtist, probe.Tags.AlbumArtist);
-        AddText(properties, AudioSchema.Genre, probe.Tags.Genre);
+        AddText(properties, KnownPropertyKeys.AudioCodec, probe.Codec);
+        AddText(properties, KnownPropertyKeys.Title, probe.Tags.Title);
+        AddText(properties, KnownPropertyKeys.Artist, probe.Tags.Artist);
+        AddText(properties, KnownPropertyKeys.Album, probe.Tags.Album);
+        AddText(properties, KnownPropertyKeys.AlbumArtist, probe.Tags.AlbumArtist);
+        AddText(properties, KnownPropertyKeys.Genre, probe.Tags.Genre);
         AddText(properties, AudioSchema.MusicBrainzRecordingId, probe.Tags.MusicBrainzRecordingId?.ToString("D"));
-        AddInteger(properties, AudioSchema.TrackNumber, probe.Tags.TrackNumber);
-        AddInteger(properties, AudioSchema.TrackCount, probe.Tags.TrackCount);
-        AddInteger(properties, AudioSchema.DiscNumber, probe.Tags.DiscNumber);
-        AddInteger(properties, AudioSchema.DiscCount, probe.Tags.DiscCount);
-        AddInteger(properties, AudioSchema.Year, probe.Tags.Year);
-        AddInteger(properties, AudioSchema.Bitrate, probe.BitrateKbps);
-        AddInteger(properties, AudioSchema.SampleRate, probe.SampleRateHz);
-        AddInteger(properties, AudioSchema.Channels, probe.Channels);
-        AddInteger(properties, AudioSchema.BitDepth, probe.BitDepth);
+        AddInteger(properties, KnownPropertyKeys.TrackNumber, probe.Tags.TrackNumber);
+        AddInteger(properties, KnownPropertyKeys.TrackCount, probe.Tags.TrackCount);
+        AddInteger(properties, KnownPropertyKeys.DiscNumber, probe.Tags.DiscNumber);
+        AddInteger(properties, KnownPropertyKeys.DiscCount, probe.Tags.DiscCount);
+        AddInteger(properties, KnownPropertyKeys.Year, probe.Tags.Year);
+        AddInteger(properties, KnownPropertyKeys.Bitrate, probe.BitrateKbps);
+        AddInteger(properties, KnownPropertyKeys.SampleRate, probe.SampleRateHz);
+        AddInteger(properties, KnownPropertyKeys.Channels, probe.Channels);
+        AddInteger(properties, KnownPropertyKeys.BitDepth, probe.BitDepth);
 
         if (probe.DurationSeconds is > 0)
         {
             // Rounded to milliseconds: enough to be exact for display and sorting, stable as a cache value.
-            properties[AudioSchema.Duration] = Math.Round(probe.DurationSeconds.Value, 3);
+            properties[KnownPropertyKeys.Duration] = Math.Round(probe.DurationSeconds.Value, 3);
         }
 
         input.Progress?.Report(new MediaProgress(1));

@@ -16,14 +16,8 @@ public static class AudioCdSchema
     public const string TrackSchemaId = "skycd.audio-cd.track";
     public const int TrackSchemaVersion = 2;
 
-    public const string Album = KnownPropertyKeys.Album;
-    public const string Artist = KnownPropertyKeys.Artist;
-    public const string AlbumArtist = KnownPropertyKeys.AlbumArtist;
-    public const string Year = KnownPropertyKeys.Year;
-    public const string Genre = KnownPropertyKeys.Genre;
     public const string Country = "Country";
     public const string Label = "Label";
-    public const string TrackCount = KnownPropertyKeys.TrackCount;
 
     /// <summary>The MusicBrainz disc id computed from the table of contents.</summary>
     public const string MusicBrainzDiscId = "MusicBrainzDiscId";
@@ -34,22 +28,16 @@ public static class AudioCdSchema
     /// <summary>Which online source supplied the disc details, for example <c>musicbrainz</c> or <c>gnudb</c>.</summary>
     public const string Source = "Source";
 
-    public const string Title = KnownPropertyKeys.Title;
-    public const string TrackNumber = KnownPropertyKeys.TrackNumber;
-
-    /// <summary>Track playing length in seconds.</summary>
-    public const string Duration = KnownPropertyKeys.Duration;
-
     public static MediaMetadataSchema Disc { get; } = new(DiscSchemaId, DiscSchemaVersion,
     [
-        new MediaMetadataField(Album),
-        new MediaMetadataField(Artist),
-        new MediaMetadataField(AlbumArtist),
-        new MediaMetadataField(Year),
-        new MediaMetadataField(Genre),
+        new MediaMetadataField(KnownPropertyKeys.Album),
+        new MediaMetadataField(KnownPropertyKeys.Artist),
+        new MediaMetadataField(KnownPropertyKeys.AlbumArtist),
+        new MediaMetadataField(KnownPropertyKeys.Year),
+        new MediaMetadataField(KnownPropertyKeys.Genre),
         new MediaMetadataField(Country),
         new MediaMetadataField(Label),
-        new MediaMetadataField(TrackCount),
+        new MediaMetadataField(KnownPropertyKeys.TrackCount),
         new MediaMetadataField(MusicBrainzDiscId),
         new MediaMetadataField(CddbDiscId),
         new MediaMetadataField(Source),
@@ -58,11 +46,11 @@ public static class AudioCdSchema
 
     public static MediaMetadataSchema Track { get; } = new(TrackSchemaId, TrackSchemaVersion,
     [
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Artist),
-        new MediaMetadataField(Album),
-        new MediaMetadataField(TrackNumber),
-        new MediaMetadataField(Duration, "s"),
+        new MediaMetadataField(KnownPropertyKeys.Title),
+        new MediaMetadataField(KnownPropertyKeys.Artist),
+        new MediaMetadataField(KnownPropertyKeys.Album),
+        new MediaMetadataField(KnownPropertyKeys.TrackNumber),
+        new MediaMetadataField(KnownPropertyKeys.Duration, "s"),
         new MediaMetadataField(KnownPropertyKeys.CoverImage)
     ]);
 

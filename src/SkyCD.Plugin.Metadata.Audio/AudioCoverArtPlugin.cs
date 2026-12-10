@@ -15,7 +15,7 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// <remarks>
 /// The picture is passed through exactly as the container stored it, so the original artwork is never
 /// re-encoded and no imaging dependency is needed. Art above <see cref="AudioPluginOptions.MaxCoverArtBytes"/>
-/// yields no artifact rather than a failure: <see cref="AudioSchema.HasCoverArt"/> still reports that art
+/// yields no artifact rather than a failure: <see cref="KnownPropertyKeys.HasCoverArt"/> still reports that art
 /// exists, so a host can say the cover was too large instead of implying there is none. Sources with no
 /// embedded picture produce an empty artifact list, which is the explicit "no cover art" state.
 /// </remarks>
