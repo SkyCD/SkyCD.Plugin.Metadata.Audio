@@ -40,7 +40,7 @@ public sealed class ExpandedAudioFormatsTests
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, "." + extension, null);
 
         Assert.Equal(container, AudioMetadataPluginTests.Text(result, AudioSchema.Container));
-        Assert.Equal(codec, AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
+        Assert.Equal(codec, AudioMetadataPluginTests.Text(result, AudioSchema.AudioCodec));
         Assert.Equal(extension == "voc" ? 47619 : 48000,
             AudioMetadataPluginTests.Integer(result, AudioSchema.SampleRate));
         Assert.Equal(1, AudioMetadataPluginTests.Integer(result, AudioSchema.Channels));
@@ -68,7 +68,7 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, ".ape", "audio/ape");
 
-        Assert.Equal("ape", AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
+        Assert.Equal("ape", AudioMetadataPluginTests.Text(result, AudioSchema.AudioCodec));
         Assert.Equal(48000, AudioMetadataPluginTests.Integer(result, AudioSchema.SampleRate));
         Assert.Equal(24, AudioMetadataPluginTests.Integer(result, AudioSchema.BitDepth));
         Assert.Equal(1, AudioMetadataPluginTests.Number(result, AudioSchema.Duration));
@@ -81,7 +81,7 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, ".mp3", "audio/mpeg");
 
-        Assert.Equal("aac", AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
+        Assert.Equal("aac", AudioMetadataPluginTests.Text(result, AudioSchema.AudioCodec));
         Assert.Equal("Test Title", AudioMetadataPluginTests.Text(result, AudioSchema.Title));
     }
 

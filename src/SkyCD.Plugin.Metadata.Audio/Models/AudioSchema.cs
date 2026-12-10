@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -11,41 +12,41 @@ namespace SkyCD.Plugin.Metadata.Audio.Models;
 public static class AudioSchema
 {
     public const string MetadataSchemaId = "skycd.audio.metadata";
-    public const int MetadataSchemaVersion = 2;
+    public const int MetadataSchemaVersion = 3;
 
     public const string PreviewSchemaId = "skycd.audio.preview";
-    public const int PreviewSchemaVersion = 1;
+    public const int PreviewSchemaVersion = 2;
 
-    public const string Title = "Title";
-    public const string Artist = "Artist";
-    public const string Album = "Album";
-    public const string AlbumArtist = "AlbumArtist";
-    public const string Genre = "Genre";
+    public const string Title = KnownPropertyKeys.Title;
+    public const string Artist = KnownPropertyKeys.Artist;
+    public const string Album = KnownPropertyKeys.Album;
+    public const string AlbumArtist = KnownPropertyKeys.AlbumArtist;
+    public const string Genre = KnownPropertyKeys.Genre;
     public const string MusicBrainzRecordingId = "MusicBrainzRecordingId";
-    public const string TrackNumber = "TrackNumber";
-    public const string TrackCount = "TrackCount";
-    public const string DiscNumber = "DiscNumber";
-    public const string DiscCount = "DiscCount";
-    public const string Year = "Year";
+    public const string TrackNumber = KnownPropertyKeys.TrackNumber;
+    public const string TrackCount = KnownPropertyKeys.TrackCount;
+    public const string DiscNumber = KnownPropertyKeys.DiscNumber;
+    public const string DiscCount = KnownPropertyKeys.DiscCount;
+    public const string Year = KnownPropertyKeys.Year;
 
     /// <summary>Playback length in seconds.</summary>
-    public const string Duration = "Duration";
+    public const string Duration = KnownPropertyKeys.Duration;
 
-    public const string Bitrate = "Bitrate";
-    public const string SampleRate = "SampleRate";
-    public const string Channels = "Channels";
-    public const string BitDepth = "BitDepth";
+    public const string Bitrate = KnownPropertyKeys.Bitrate;
+    public const string SampleRate = KnownPropertyKeys.SampleRate;
+    public const string Channels = KnownPropertyKeys.Channels;
+    public const string BitDepth = KnownPropertyKeys.BitDepth;
 
     /// <summary>Codec of the audio stream, for example <c>mp3</c>, <c>flac</c>, <c>vorbis</c> or <c>aac</c>.</summary>
-    public const string Codec = "Codec";
+    public const string AudioCodec = KnownPropertyKeys.AudioCodec;
 
     /// <summary>Container detected from the bytes rather than the file name, for example <c>mp3</c> or <c>mp4</c>.</summary>
-    public const string Container = "Container";
+    public const string Container = KnownPropertyKeys.Container;
 
-    public const string HasCoverArt = "HasCoverArt";
+    public const string HasCoverArt = KnownPropertyKeys.HasCoverArt;
 
     /// <summary>Where the tags came from, for example <c>id3v2.3</c>, <c>id3v1</c>, <c>vorbis-comment</c> or <c>itunes-atom</c>.</summary>
-    public const string TagSource = "TagSource";
+    public const string TagSource = KnownPropertyKeys.TagSource;
 
     /// <summary>
     /// Extensions the plugin claims. <c>.mp4</c> is deliberately absent: that container is claimed by the
@@ -86,12 +87,12 @@ public static class AudioSchema
         new MediaMetadataField(SampleRate, "Hz"),
         new MediaMetadataField(Channels),
         new MediaMetadataField(BitDepth, "bit"),
-        new MediaMetadataField(Codec),
+        new MediaMetadataField(AudioCodec),
         new MediaMetadataField(Container),
         new MediaMetadataField(HasCoverArt),
         new MediaMetadataField(TagSource)
     ]);
 
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.CoverImage)]);
 }

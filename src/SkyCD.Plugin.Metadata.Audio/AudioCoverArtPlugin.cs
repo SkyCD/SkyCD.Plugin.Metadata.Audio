@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -68,7 +69,7 @@ public sealed class AudioCoverArtPlugin : IMetadataGatherer
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(cover.ContentType, cover.Data);
+        properties[KnownPropertyKeys.CoverImage] = new MediaPreviewArtifact(cover.ContentType, cover.Data);
         return MetadataGatheringResult.Success(SourceId);
     }
 }

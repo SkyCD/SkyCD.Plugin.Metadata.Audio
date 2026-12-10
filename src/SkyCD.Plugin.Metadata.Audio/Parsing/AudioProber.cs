@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Buffers.Binary;
@@ -55,7 +56,7 @@ internal static class AudioProber
 
         if (container.Length == 0)
         {
-            container = FromContentType(properties.TryGetValue("ContentType", out var value) ? value as string : null);
+            container = FromContentType(properties.TryGetValue(KnownPropertyKeys.MimeType, out var value) ? value as string : null);
         }
         if (container.Length == 0)
         {

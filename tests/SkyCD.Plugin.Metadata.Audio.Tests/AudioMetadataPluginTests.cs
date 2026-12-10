@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
@@ -22,7 +23,7 @@ public class AudioMetadataPluginTests
         Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
         Assert.Equal(AudioSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.audio.metadata", descriptor.Schema.Id);
-        Assert.Equal(2, descriptor.Schema.Version);
+        Assert.Equal(3, descriptor.Schema.Version);
         Assert.Contains(descriptor.Schema.Fields, field => field.Key == "MusicBrainzRecordingId");
         Assert.Contains(descriptor.Extensions, extension => extension == ".mp3");
         Assert.Contains(descriptor.Extensions, extension => extension == ".flac");
@@ -46,7 +47,7 @@ public class AudioMetadataPluginTests
         Assert.Equal(2021L, Integer(result, AudioSchema.Year));
 
         Assert.Equal("mp3", Text(result, AudioSchema.Container));
-        Assert.Equal("mp3", Text(result, AudioSchema.Codec));
+        Assert.Equal("mp3", Text(result, AudioSchema.AudioCodec));
         Assert.Equal(44100L, Integer(result, AudioSchema.SampleRate));
         Assert.Equal(2L, Integer(result, AudioSchema.Channels));
         Assert.Equal(128L, Integer(result, AudioSchema.Bitrate));
@@ -169,7 +170,7 @@ public class AudioMetadataPluginTests
             ".flac", "audio/flac");
 
         Assert.Equal("flac", Text(result, AudioSchema.Container));
-        Assert.Equal("flac", Text(result, AudioSchema.Codec));
+        Assert.Equal("flac", Text(result, AudioSchema.AudioCodec));
         Assert.Equal(96000L, Integer(result, AudioSchema.SampleRate));
         Assert.Equal(6L, Integer(result, AudioSchema.Channels));
         Assert.Equal(24L, Integer(result, AudioSchema.BitDepth));
@@ -212,7 +213,7 @@ public class AudioMetadataPluginTests
             ".ogg", "audio/ogg");
 
         Assert.Equal("ogg", Text(result, AudioSchema.Container));
-        Assert.Equal("vorbis", Text(result, AudioSchema.Codec));
+        Assert.Equal("vorbis", Text(result, AudioSchema.AudioCodec));
         Assert.Equal(48000L, Integer(result, AudioSchema.SampleRate));
         Assert.Equal(2L, Integer(result, AudioSchema.Channels));
         Assert.Equal(128L, Integer(result, AudioSchema.Bitrate));
@@ -231,7 +232,7 @@ public class AudioMetadataPluginTests
         var result = await ExtractAsync(AudioFixtures.M4a(), ".m4a", "audio/mp4");
 
         Assert.Equal("mp4", Text(result, AudioSchema.Container));
-        Assert.Equal("aac", Text(result, AudioSchema.Codec));
+        Assert.Equal("aac", Text(result, AudioSchema.AudioCodec));
         Assert.Equal(4.0, Number(result, AudioSchema.Duration));
         Assert.Equal(44100L, Integer(result, AudioSchema.SampleRate));
         Assert.Equal(2L, Integer(result, AudioSchema.Channels));
@@ -265,7 +266,7 @@ public class AudioMetadataPluginTests
     {
         var result = await ExtractAsync(AudioFixtures.M4a(codec: "alac", bitDepth: 24), ".m4a", "audio/mp4");
 
-        Assert.Equal("alac", Text(result, AudioSchema.Codec));
+        Assert.Equal("alac", Text(result, AudioSchema.AudioCodec));
         Assert.Equal(24L, Integer(result, AudioSchema.BitDepth));
     }
 
@@ -408,7 +409,7 @@ public class AudioMetadataPluginTests
         string? contentType, ByteArrayMetadataStream source, CancellationToken token)
     {
         var properties = await GatherAsync(plugin, extension, contentType, source, token);
-        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
     }
 
     private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
@@ -418,9 +419,9 @@ public class AudioMetadataPluginTests
         using (var input = new MetadataGatheringInput("fixture" + extension, source))
         {
             var properties = new Dictionary<string, object>();
-            if (contentType is not null) properties["ContentType"] = contentType;
+            if (contentType is not null) properties[KnownPropertyKeys.MimeType] = contentType;
             await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
-            properties.Remove("ContentType");
+            properties.Remove(KnownPropertyKeys.MimeType);
             return properties;
         }
     }

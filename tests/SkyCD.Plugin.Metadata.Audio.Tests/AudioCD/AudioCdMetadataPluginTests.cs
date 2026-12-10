@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -34,7 +35,7 @@ public sealed class AudioCdMetadataPluginTests
         Assert.Equal(6, capture.Parts!.Count);
         Assert.Equal("Opening", Text(capture.Parts![0].Properties, AudioCdSchema.Title));
         Assert.Equal(1L, Integer(capture.Parts![0].Properties, AudioCdSchema.TrackNumber));
-        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Properties, AudioCdSchema.Length));
+        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Properties, AudioCdSchema.Duration));
         Assert.Equal("Test Album", Text(capture.Parts![0].Properties, AudioCdSchema.Album));
     }
 
@@ -208,7 +209,7 @@ public sealed class AudioCdMetadataPluginTests
         Assert.IsType<double>(values[key]);
 
     private static MediaPreviewArtifact? Cover(IReadOnlyDictionary<string, object> values) =>
-        Find(values, MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        Find(values, KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
 
     private static int LongestEdge(byte[] png)
     {

@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -57,7 +58,7 @@ public sealed class AudioCdMetadataResolver
 
         WriteDiscProperties(properties, disc, toc, musicBrainzDiscId, cddbDiscId, settings);
         if (discCover is not null)
-            properties[MetadataPropertyNames.Preview] = discCover;
+            properties[KnownPropertyKeys.CoverImage] = discCover;
 
         return new MediaTargetCapture(AudioCdSchema.Disc, AudioCdSchema.Track, tracks);
     }
@@ -186,10 +187,10 @@ public sealed class AudioCdMetadataResolver
                 ? toc.TrackOffsetsFrames[index + 1]
                 : toc.LeadOutFrames;
             var lengthSeconds = Math.Round((endFrame - toc.TrackOffsetsFrames[index]) / 75d, 3);
-            values[AudioCdSchema.Length] = lengthSeconds;
+            values[AudioCdSchema.Duration] = lengthSeconds;
 
             if (settings.TrackCovers && cover is not null)
-                values[MetadataPropertyNames.Preview] = cover;
+                values[KnownPropertyKeys.CoverImage] = cover;
 
             tracks.Add(new MediaTargetPart(number, values));
         }

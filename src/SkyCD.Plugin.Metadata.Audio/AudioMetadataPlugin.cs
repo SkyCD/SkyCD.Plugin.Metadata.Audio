@@ -62,7 +62,7 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         properties[AudioSchema.HasCoverArt] = probe.CoverArt is not null;
         properties[AudioSchema.TagSource] = probe.Tags.Source ?? "none";
 
-        AddText(properties, AudioSchema.Codec, probe.Codec);
+        AddText(properties, AudioSchema.AudioCodec, probe.Codec);
         AddText(properties, AudioSchema.Title, probe.Tags.Title);
         AddText(properties, AudioSchema.Artist, probe.Tags.Artist);
         AddText(properties, AudioSchema.Album, probe.Tags.Album);
