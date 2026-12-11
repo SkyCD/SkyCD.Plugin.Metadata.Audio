@@ -1,4 +1,5 @@
-using SkyCD.SDK.Capabilities.Properties;
+using System;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.Audio.Models;
 public static class AudioSchema
 {
     public const string MetadataSchemaId = "skycd.audio.metadata";
-    public const int MetadataSchemaVersion = 3;
 
     public const string PreviewSchemaId = "skycd.audio.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string MusicBrainzRecordingId = "MusicBrainzRecordingId";
 
@@ -40,30 +39,5 @@ public static class AudioSchema
         "audio/basic", "audio/x-au", "audio/x-caf"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(KnownPropertyKeys.Title),
-        new MediaMetadataField(KnownPropertyKeys.Artist),
-        new MediaMetadataField(KnownPropertyKeys.Album),
-        new MediaMetadataField(KnownPropertyKeys.AlbumArtist),
-        new MediaMetadataField(KnownPropertyKeys.Genre),
-        new MediaMetadataField(MusicBrainzRecordingId),
-        new MediaMetadataField(KnownPropertyKeys.TrackNumber),
-        new MediaMetadataField(KnownPropertyKeys.TrackCount),
-        new MediaMetadataField(KnownPropertyKeys.DiscNumber),
-        new MediaMetadataField(KnownPropertyKeys.DiscCount),
-        new MediaMetadataField(KnownPropertyKeys.Year),
-        new MediaMetadataField(KnownPropertyKeys.Duration, "s"),
-        new MediaMetadataField(KnownPropertyKeys.Bitrate, "kbps"),
-        new MediaMetadataField(KnownPropertyKeys.SampleRate, "Hz"),
-        new MediaMetadataField(KnownPropertyKeys.Channels),
-        new MediaMetadataField(KnownPropertyKeys.BitDepth, "bit"),
-        new MediaMetadataField(KnownPropertyKeys.AudioCodec),
-        new MediaMetadataField(KnownPropertyKeys.Container),
-        new MediaMetadataField(KnownPropertyKeys.HasCoverArt),
-        new MediaMetadataField(KnownPropertyKeys.TagSource)
-    ]);
-
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.CoverImage)]);
 }

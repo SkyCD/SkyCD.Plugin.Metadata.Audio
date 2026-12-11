@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.Plugin.Metadata.Audio.AudioCD;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using Xunit;
@@ -23,7 +24,7 @@ public sealed class AudioCdMetadataPluginTests
         var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata());
 
         Assert.NotNull(capture);
-        Assert.Equal("skycd.audio-cd.disc", capture.Schema.Id);
+        Assert.Equal("SkyCD.Plugin.Metadata.Audio", capture.SchemaId);
         Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
         Assert.Equal("Test Artist", Text(capture.Properties, KnownPropertyKeys.Artist));
         Assert.Equal("Test Artist", Text(capture.Properties, KnownPropertyKeys.AlbumArtist));
@@ -32,11 +33,12 @@ public sealed class AudioCdMetadataPluginTests
         Assert.Equal("49HHV7Eb8UKF3aQiNmu1GR8vKTY-", Text(capture.Properties, AudioCdSchema.MusicBrainzDiscId));
         Assert.Equal("musicbrainz", Text(capture.Properties, AudioCdSchema.Source));
 
-        Assert.Equal(6, capture.Parts!.Count);
-        Assert.Equal("Opening", Text(capture.Parts![0].Properties, KnownPropertyKeys.Title));
-        Assert.Equal(1L, Integer(capture.Parts![0].Properties, KnownPropertyKeys.TrackNumber));
-        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Properties, KnownPropertyKeys.Duration));
-        Assert.Equal("Test Album", Text(capture.Parts![0].Properties, KnownPropertyKeys.Album));
+        Assert.Equal(6, capture.Parts.Count);
+        Assert.Equal("Track01.cda", capture.Parts[0].Name);
+        Assert.Equal("Opening", Text(capture.Parts[0].Properties, KnownPropertyKeys.Title));
+        Assert.Equal(1L, Integer(capture.Parts[0].Properties, KnownPropertyKeys.TrackNumber));
+        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts[0].Properties, KnownPropertyKeys.Duration));
+        Assert.Equal("Test Album", Text(capture.Parts[0].Properties, KnownPropertyKeys.Album));
     }
 
     [Fact]
@@ -51,10 +53,10 @@ public sealed class AudioCdMetadataPluginTests
 
         Assert.Null(Find(withoutDiscArtist!.Properties, KnownPropertyKeys.Artist));
         Assert.Null(Find(withoutDiscArtist.Properties, KnownPropertyKeys.AlbumArtist));
-        Assert.Equal("Test Artist", Text(withoutDiscArtist.Parts![0].Properties, KnownPropertyKeys.Artist));
+        Assert.Equal("Test Artist", Text(withoutDiscArtist.Parts[0].Properties, KnownPropertyKeys.Artist));
 
         Assert.NotNull(Find(withoutTrackArtist!.Properties, KnownPropertyKeys.Artist));
-        Assert.Null(Find(withoutTrackArtist.Parts![0].Properties, KnownPropertyKeys.Artist));
+        Assert.Null(Find(withoutTrackArtist.Parts[0].Properties, KnownPropertyKeys.Artist));
     }
 
     [Fact]
@@ -66,9 +68,9 @@ public sealed class AudioCdMetadataPluginTests
             (AudioCdSettings.TrackCoverSizeKey, "50"))), mb: mb);
 
         Assert.NotNull(Cover(capture!.Properties));
-        Assert.All(capture.Parts!, track => Assert.NotNull(Cover(track.Properties)));
-        Assert.Equal(100, LongestEdge(Cover(capture.Properties)!.Data.ToArray()));
-        Assert.Equal(50, LongestEdge(Cover(capture.Parts![0].Properties)!.Data.ToArray()));
+        Assert.All(capture.Parts, track => Assert.NotNull(Cover(track.Properties)));
+        Assert.Equal(100, LongestEdge(Cover(capture.Properties)!));
+        Assert.Equal(50, LongestEdge(Cover(capture.Parts[0].Properties)!));
     }
 
     [Fact]
@@ -81,7 +83,7 @@ public sealed class AudioCdMetadataPluginTests
 
         Assert.NotNull(capture);
         Assert.Null(Cover(capture.Properties));
-        Assert.All(capture.Parts!, track => Assert.Null(Cover(track.Properties)));
+        Assert.All(capture.Parts, track => Assert.Null(Cover(track.Properties)));
         Assert.Equal(0, cover.Calls);
     }
 
@@ -188,15 +190,21 @@ public sealed class AudioCdMetadataPluginTests
     private static async Task<CapturedDisc?> GatherAsync(AudioCdMetadataPlugin plugin, MediaTarget root,
         CancellationToken token)
     {
-        using var input = new MetadataGatheringInput { MediaRoot = root };
+        var queue = new TrackQueue();
+        using var input = new MetadataGatheringInput { MediaRoot = root, IndexQueue = queue };
         var properties = new Dictionary<string, object>();
         var result = await plugin.GatherAsync(MetadataTarget.Text(root.Location ?? string.Empty), properties, input, token);
-        return result.TargetCapture is { } capture
-            ? new CapturedDisc(capture.Schema, properties, capture.Parts)
-            : null;
+        return result.Skipped ? null : new CapturedDisc(plugin.SourceId, properties, queue.Items);
     }
 
-    private sealed record CapturedDisc(MediaMetadataSchema Schema, IReadOnlyDictionary<string, object> Properties, IReadOnlyList<MediaTargetPart>? Parts);
+    private sealed record CapturedDisc(string SchemaId, IReadOnlyDictionary<string, object> Properties, IReadOnlyList<IndexWorkItem> Parts);
+
+    private sealed class TrackQueue : IIndexWorkItemQueue
+    {
+        public List<IndexWorkItem> Items { get; } = [];
+
+        public void Enqueue(IndexWorkItemSet items) => Items.AddRange(items.Items);
+    }
 
     private static object? Find(IReadOnlyDictionary<string, object> values, string key) =>
         values.GetValueOrDefault(key);
@@ -208,8 +216,8 @@ public sealed class AudioCdMetadataPluginTests
     private static double Number(IReadOnlyDictionary<string, object> values, string key) =>
         Assert.IsType<double>(values[key]);
 
-    private static MediaPreviewArtifact? Cover(IReadOnlyDictionary<string, object> values) =>
-        Find(values, KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
+    private static byte[]? Cover(IReadOnlyDictionary<string, object> values) =>
+        Find(values, KnownPropertyKeys.CoverImage) as byte[];
 
     private static int LongestEdge(byte[] png)
     {

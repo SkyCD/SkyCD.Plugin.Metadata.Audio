@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System;
 using System.Buffers.Binary;
@@ -34,9 +34,9 @@ public sealed class ExpandedAudioFormatsTests
         string extension, string container, string? codec, bool hasTitle)
     {
         var audio = await ReadFixtureAsync(extension);
-        var descriptor = new AudioMetadataPlugin().Descriptor;
-        Assert.Contains("." + extension, descriptor.Extensions);
-        Assert.Contains("." + extension, new AudioCoverArtPlugin().Descriptor.Extensions);
+        var descriptor = new AudioMetadataPlugin();
+        Assert.Contains("." + extension, descriptor.SupportedExtensions);
+        Assert.Contains("." + extension, new AudioCoverArtPlugin().SupportedExtensions);
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, "." + extension, null);
 
@@ -100,9 +100,9 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(), ".wav", "audio/wav", new ByteArrayMetadataStream(audio), CancellationToken.None);
 
-        var cover = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/jpeg", cover.ContentType);
-        Assert.Equal(AudioFixtures.JpegBytes, cover.Data.ToArray());
+        var cover = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(AudioFixtures.JpegBytes, cover);
     }
 
     [Theory]

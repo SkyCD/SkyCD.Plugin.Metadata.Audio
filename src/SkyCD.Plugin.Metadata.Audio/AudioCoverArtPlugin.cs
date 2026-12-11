@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -21,13 +21,10 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// </remarks>
 public sealed class AudioCoverArtPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => AudioSchema.PreviewSchemaId;
     public string DisplayName => "Audio Cover Art";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -45,13 +42,15 @@ public sealed class AudioCoverArtPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        new(AudioSchema.Extensions, AudioSchema.ContentTypes, AudioSchema.Preview);
+    public IReadOnlyList<string> SupportedExtensions => AudioSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => AudioSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (input.FileName is null)
             return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -69,7 +68,7 @@ public sealed class AudioCoverArtPlugin : IMetadataGatherer
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        properties[KnownPropertyKeys.CoverImage] = new MediaPreviewArtifact(cover.ContentType, cover.Data);
+        properties[KnownPropertyKeys.CoverImage] = cover.Data;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

@@ -3,6 +3,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Capabilities.Networking;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
@@ -22,11 +23,10 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => "SkyCD.Plugin.Metadata.Audio";
     public string DisplayName => "Audio Cd Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
-    public MediaTargetDescriptor TargetDescriptor => Descriptor;
+    public IReadOnlyList<string> SupportedExtensions => AudioCdSchema.TrackExtensions;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -35,14 +35,15 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (input.IndexQueue is not { } queue || !IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         var capture = await CaptureAsync(input.MediaRoot!, properties, input.Progress, cancellationToken)
             .ConfigureAwait(false);
-        return capture is null
-            ? MetadataGatheringResult.Skip(SourceId)
-            : MetadataGatheringResult.Success(SourceId) with { TargetCapture = capture };
+        if (capture is null) return MetadataGatheringResult.Skip(SourceId);
+
+        queue.Enqueue(new IndexWorkItemSet(capture));
+        return MetadataGatheringResult.Success(SourceId);
     }
 
     private readonly IDiscTocReader tocReader;
@@ -63,10 +64,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
         this.resolverFactory = resolverFactory;
     }
 
-    public MediaTargetDescriptor Descriptor =>
-        new(PrimaryExtension: AudioCdSchema.TrackExtensions[0].TrimStart('.'));
-
-    private async Task<MediaTargetCapture?> CaptureAsync(MediaTarget request, IDictionary<string, object> properties,
+    private async Task<IReadOnlyList<IndexWorkItem>?> CaptureAsync(MediaTarget request, IDictionary<string, object> properties,
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
     {
         var settings = AudioCdSettings.Parse(request.Settings);
@@ -91,7 +89,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
             return null;
         }
 
-        MediaTargetCapture? capture;
+        IReadOnlyList<IndexWorkItem>? capture;
         try
         {
             capture = await resolverFactory(settings).ResolveAsync(toc, settings, properties, cancellationToken, logger)

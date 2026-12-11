@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -19,13 +19,10 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// </remarks>
 public sealed class AudioMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => AudioSchema.MetadataSchemaId;
     public string DisplayName => "Audio Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -43,13 +40,15 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        new(AudioSchema.Extensions, AudioSchema.ContentTypes, AudioSchema.Metadata);
+    public IReadOnlyList<string> SupportedExtensions => AudioSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => AudioSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (input.FileName is null)
             return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -75,7 +74,7 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         AddInteger(properties, KnownPropertyKeys.DiscNumber, probe.Tags.DiscNumber);
         AddInteger(properties, KnownPropertyKeys.DiscCount, probe.Tags.DiscCount);
         AddInteger(properties, KnownPropertyKeys.Year, probe.Tags.Year);
-        AddInteger(properties, KnownPropertyKeys.Bitrate, probe.BitrateKbps);
+        AddInteger(properties, KnownPropertyKeys.Bitrate, probe.BitrateBps);
         AddInteger(properties, KnownPropertyKeys.SampleRate, probe.SampleRateHz);
         AddInteger(properties, KnownPropertyKeys.Channels, probe.Channels);
         AddInteger(properties, KnownPropertyKeys.BitDepth, probe.BitDepth);
@@ -98,7 +97,7 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         }
     }
 
-    private static void AddInteger(IDictionary<string, object> properties, string key, int? number)
+    private static void AddInteger(IDictionary<string, object> properties, string key, long? number)
     {
         if (number is > 0)
         {

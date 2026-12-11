@@ -54,8 +54,8 @@ public sealed class CoverArtTests
         var artifact = new AudioCdCoverRenderer().Render(png, "image/png", 250);
 
         Assert.NotNull(artifact);
-        Assert.Equal(png, artifact.Data.ToArray());
-        Assert.Equal("image/png", artifact.ContentType);
+        Assert.Equal(png, artifact);
+
     }
 
     [Fact]
@@ -66,8 +66,8 @@ public sealed class CoverArtTests
         var artifact = new AudioCdCoverRenderer().Render(png, "image/jpeg", 100);
 
         Assert.NotNull(artifact);
-        Assert.Equal("image/png", artifact.ContentType);
-        using var decoded = SKBitmap.Decode(artifact.Data.ToArray());
+
+        using var decoded = SKBitmap.Decode(artifact);
         Assert.NotNull(decoded);
         Assert.Equal(100, Math.Max(decoded.Width, decoded.Height));
     }

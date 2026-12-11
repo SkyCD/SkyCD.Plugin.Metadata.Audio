@@ -115,7 +115,7 @@ internal sealed class AudioProbe
 
     public string? Codec { get; set; }
     public double? DurationSeconds { get; set; }
-    public int? BitrateKbps { get; set; }
+    public long? BitrateBps { get; set; }
     public int? SampleRateHz { get; set; }
     public int? Channels { get; set; }
     public int? BitDepth { get; set; }

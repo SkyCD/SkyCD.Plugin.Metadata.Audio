@@ -1,9 +1,11 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
@@ -33,7 +35,7 @@ public sealed class AudioCdMetadataResolver
         this.coverRenderer = coverRenderer;
     }
 
-    public async Task<MediaTargetCapture?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
+    public async Task<IReadOnlyList<IndexWorkItem>?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
         IDictionary<string, object> properties,
         CancellationToken cancellationToken, ILogger? logger = null)
     {
@@ -60,7 +62,7 @@ public sealed class AudioCdMetadataResolver
         if (discCover is not null)
             properties[KnownPropertyKeys.CoverImage] = discCover;
 
-        return new MediaTargetCapture(AudioCdSchema.Disc, AudioCdSchema.Track, tracks);
+        return tracks;
     }
 
     private async Task<DiscMetadata?> LookupAsync(string musicBrainzDiscId, DiscToc toc, string cddbDiscId,
@@ -98,7 +100,7 @@ public sealed class AudioCdMetadataResolver
         return null;
     }
 
-    private async Task<(MediaPreviewArtifact? Disc, MediaPreviewArtifact? Track)> ResolveCoversAsync(
+    private async Task<(byte[]? Disc, byte[]? Track)> ResolveCoversAsync(
         string? releaseId, AudioCdSettings settings, CancellationToken cancellationToken, ILogger? logger = null)
     {
         if (string.IsNullOrWhiteSpace(releaseId) || (!settings.DiscCovers && !settings.TrackCovers))
@@ -163,10 +165,10 @@ public sealed class AudioCdMetadataResolver
         AddText(values, AudioCdSchema.Source, disc.SourceKey);
     }
 
-    private static IReadOnlyList<MediaTargetPart> BuildTracks(DiscMetadata disc, DiscToc toc,
-        AudioCdSettings settings, MediaPreviewArtifact? cover)
+    private static IReadOnlyList<IndexWorkItem> BuildTracks(DiscMetadata disc, DiscToc toc,
+        AudioCdSettings settings, byte[]? cover)
     {
-        var tracks = new List<MediaTargetPart>(toc.TrackCount);
+        var tracks = new List<IndexWorkItem>(toc.TrackCount);
 
         for (var index = 0; index < toc.TrackCount; index++)
         {
@@ -192,7 +194,11 @@ public sealed class AudioCdMetadataResolver
             if (settings.TrackCovers && cover is not null)
                 values[KnownPropertyKeys.CoverImage] = cover;
 
-            tracks.Add(new MediaTargetPart(number, values));
+            tracks.Add(new IndexWorkItem(FormattableString.Invariant($"Track{number:00}.cda"), 0,
+                static _ => Task.FromResult<Stream>(new MemoryStream()))
+            {
+                Properties = values
+            });
         }
 
         return tracks;
