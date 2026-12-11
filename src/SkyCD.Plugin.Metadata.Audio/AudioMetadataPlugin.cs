@@ -1,3 +1,4 @@
+using SkyCD.SDK.Localization;
 using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
@@ -30,14 +31,12 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
 
     private readonly AudioPluginOptions options;
 
-    public AudioMetadataPlugin()
-        : this(AudioPluginOptions.Default)
+    public AudioMetadataPlugin(ITranslationRegistry registry, AudioPluginOptions? options = null)
     {
-    }
-
-    public AudioMetadataPlugin(AudioPluginOptions options)
-    {
-        this.options = options ?? throw new ArgumentNullException(nameof(options));
+        this.options = options ?? AudioPluginOptions.Default;
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(AudioMetadataPlugin).Assembly,
+            "SkyCD.Plugin.Metadata.Audio.Translations."));
     }
 
     public IReadOnlyList<string> SupportedExtensions => AudioSchema.Extensions;

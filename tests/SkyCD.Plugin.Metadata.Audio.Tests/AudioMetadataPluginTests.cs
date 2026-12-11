@@ -18,7 +18,7 @@ public class AudioMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsTheDocumentedAudioTypes()
     {
-        var descriptor = new AudioMetadataPlugin();
+        var descriptor = new AudioMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Equal(AudioSchema.Extensions, descriptor.SupportedExtensions);
         Assert.Equal(AudioSchema.ContentTypes, descriptor.SupportedContentTypes);
@@ -346,7 +346,7 @@ public class AudioMetadataPluginTests
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new AudioMetadataPlugin(), ".mp3", "audio/mpeg", source, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new AudioMetadataPlugin(new RecordingTranslationRegistry()), ".mp3", "audio/mpeg", source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -358,7 +358,7 @@ public class AudioMetadataPluginTests
         var audio = AudioFixtures.Flac(audioBytes: 8 * 1024 * 1024);
         var source = new ByteArrayMetadataStream(audio);
 
-        var result = await GatherAsync(new AudioMetadataPlugin(), ".flac", "audio/flac", source, CancellationToken.None);
+        var result = await GatherAsync(new AudioMetadataPlugin(new RecordingTranslationRegistry()), ".flac", "audio/flac", source, CancellationToken.None);
 
         Assert.Equal("Flac Title", Text(result, KnownPropertyKeys.Title));
         Assert.True(source.ChargedBytes < audio.Length / 4,
@@ -371,7 +371,7 @@ public class AudioMetadataPluginTests
         var audio = AudioFixtures.Mp3();
         var source = new ByteArrayMetadataStream(audio, budget: 4);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => GatherAsync(new AudioMetadataPlugin(), ".mp3", "audio/mpeg", source, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => GatherAsync(new AudioMetadataPlugin(new RecordingTranslationRegistry()), ".mp3", "audio/mpeg", source, CancellationToken.None));
     }
 
     [Fact]
@@ -386,7 +386,7 @@ public class AudioMetadataPluginTests
     }
 
     internal static Task<Dictionary<string, object>> ExtractAsync(byte[] audio, string extension, string? contentType) =>
-        GatherAsync(new AudioMetadataPlugin(), extension, contentType, new ByteArrayMetadataStream(audio), CancellationToken.None);
+        GatherAsync(new AudioMetadataPlugin(new RecordingTranslationRegistry()), extension, contentType, new ByteArrayMetadataStream(audio), CancellationToken.None);
 
     internal static async Task<byte[]?> GetCoverAsync(AudioCoverArtPlugin plugin, string extension,
         string? contentType, ByteArrayMetadataStream source, CancellationToken token)

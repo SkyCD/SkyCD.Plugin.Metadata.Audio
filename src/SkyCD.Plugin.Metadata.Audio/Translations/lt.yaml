@@ -1,0 +1,18 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        audio:
+          exceptions:
+            audio_corrupt_structure_exception: "Garso failo konteineris pažeistas."
+            audio_empty_source_exception: "Garso šaltinis tuščias."
+            audio_invalid_au_parameters_exception: "AU garso parametrai netinkami."
+            audio_invalid_header_exception: "Garso failo antraštė netinkama."
+            audio_invalid_voc_header_fields_exception: "VOC antraštėje yra netinkamų laukų."
+            audio_invalid_voc_parameters_exception: "VOC garso parametrai netinkami."
+            audio_malformed_structure_exception: "Nepavyko nuskaityti garso failo konteinerio struktūros."
+            audio_missing_voc_block_exception: "VOC faile trūksta garso duomenų bloko."
+            audio_stream_read_exception: "Nepavyko nuskaityti garso srauto."
+            audio_truncated_voc_block_exception: "VOC failas baigiasi garso duomenų bloko viduryje."
+            audio_unsupported_container_exception: "Garso failo konteinerio formatas nepalaikomas."
+            audio_unsupported_structure_exception: "Garso failo konteinerio struktūra nepalaikoma."
