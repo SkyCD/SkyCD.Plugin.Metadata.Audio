@@ -16,12 +16,12 @@ public class AudioCoverArtPluginTests
     [Fact]
     public void Descriptor_SharesTheAudioTypesWithAMatchingPreviewSchema()
     {
-        var descriptor = new AudioCoverArtPlugin().Descriptor;
+        var descriptor = new AudioCoverArtPlugin();
 
-        Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
-        Assert.Equal("skycd.audio.preview", descriptor.SchemaId);
-        Assert.Equal(2, descriptor.SchemaVersion);
-        Assert.Equal(KnownPropertyKeys.CoverImage, Assert.Single(descriptor.PropertyKeys));
+        Assert.Equal(AudioSchema.Extensions, descriptor.FileExtensions);
+        Assert.Equal("skycd.audio.preview", descriptor.OutputSchemaId);
+        Assert.Equal(2, descriptor.OutputSchemaVersion);
+        Assert.Equal(KnownPropertyKeys.CoverImage, Assert.Single(descriptor.OutputPropertyKeys));
     }
 
     [Fact]

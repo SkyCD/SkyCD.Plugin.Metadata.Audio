@@ -1,7 +1,6 @@
 using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 
@@ -29,7 +28,7 @@ public static class AudioCdSchema
     /// <summary>Which online source supplied the disc details, for example <c>musicbrainz</c> or <c>gnudb</c>.</summary>
     public const string Source = "Source";
 
-    public static MediaTargetCapture Capture { get; } = new(DiscSchemaId, DiscSchemaVersion,
+    public static readonly IReadOnlyList<string> DiscPropertyKeys =
     [
         KnownPropertyKeys.Album,
         KnownPropertyKeys.Artist,
@@ -43,23 +42,21 @@ public static class AudioCdSchema
         CddbDiscId,
         Source,
         KnownPropertyKeys.CoverImage
-    ])
+    ];
+
+    public static readonly IReadOnlyList<string> TrackPropertyKeys =
+    [
+        KnownPropertyKeys.Title,
+        KnownPropertyKeys.Artist,
+        KnownPropertyKeys.Album,
+        KnownPropertyKeys.TrackNumber,
+        KnownPropertyKeys.Duration,
+        KnownPropertyKeys.CoverImage
+    ];
+
+    public static readonly IReadOnlyDictionary<string, string> TrackUnits = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        PartSchemaId = TrackSchemaId,
-        PartSchemaVersion = TrackSchemaVersion,
-        PartPropertyKeys =
-        [
-            KnownPropertyKeys.Title,
-            KnownPropertyKeys.Artist,
-            KnownPropertyKeys.Album,
-            KnownPropertyKeys.TrackNumber,
-            KnownPropertyKeys.Duration,
-            KnownPropertyKeys.CoverImage
-        ],
-        PartUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            [KnownPropertyKeys.Duration] = "s"
-        }
+        [KnownPropertyKeys.Duration] = "s"
     };
 
     /// <summary>The extension Windows uses for the virtual track entries of a mounted audio CD.</summary>

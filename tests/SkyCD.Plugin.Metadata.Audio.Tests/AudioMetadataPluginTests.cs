@@ -18,17 +18,17 @@ public class AudioMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsTheDocumentedAudioTypesAndAVersionedSchema()
     {
-        var descriptor = new AudioMetadataPlugin().Descriptor;
+        var descriptor = new AudioMetadataPlugin();
 
-        Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
-        Assert.Equal(AudioSchema.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal("skycd.audio.metadata", descriptor.SchemaId);
-        Assert.Equal(3, descriptor.SchemaVersion);
-        Assert.Contains("MusicBrainzRecordingId", descriptor.PropertyKeys);
-        Assert.Contains(descriptor.Extensions, extension => extension == ".mp3");
-        Assert.Contains(descriptor.Extensions, extension => extension == ".flac");
-        Assert.Contains(descriptor.Extensions, extension => extension == ".ogg");
-        Assert.Contains(descriptor.Extensions, extension => extension == ".m4a");
+        Assert.Equal(AudioSchema.Extensions, descriptor.FileExtensions);
+        Assert.Equal(AudioSchema.ContentTypes, descriptor.FileContentTypes);
+        Assert.Equal("skycd.audio.metadata", descriptor.OutputSchemaId);
+        Assert.Equal(3, descriptor.OutputSchemaVersion);
+        Assert.Contains("MusicBrainzRecordingId", descriptor.OutputPropertyKeys);
+        Assert.Contains(descriptor.FileExtensions, extension => extension == ".mp3");
+        Assert.Contains(descriptor.FileExtensions, extension => extension == ".flac");
+        Assert.Contains(descriptor.FileExtensions, extension => extension == ".ogg");
+        Assert.Contains(descriptor.FileExtensions, extension => extension == ".m4a");
     }
 
     [Fact]
@@ -377,7 +377,6 @@ public class AudioMetadataPluginTests
     [Fact]
     public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
     {
-        var schema = AudioSchema.Metadata;
 
         foreach (var audio in new[]
                  {
@@ -387,7 +386,7 @@ public class AudioMetadataPluginTests
             var result = await ExtractAsync(audio, ".mp3", null);
 
             Assert.NotEmpty(result);
-            Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
+            Assert.All(result.Keys, key => Assert.Contains(key, AudioSchema.MetadataPropertyKeys));
         }
     }
 

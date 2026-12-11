@@ -19,11 +19,9 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// </remarks>
 public sealed class AudioMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Audio Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -43,8 +41,14 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        AudioSchema.Metadata with { Extensions = AudioSchema.Extensions, ContentTypes = AudioSchema.ContentTypes };
+    public string OutputSchemaId => AudioSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => AudioSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => AudioSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => AudioSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => AudioSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => AudioSchema.ContentTypes;
+    public int FilePriority => 0;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

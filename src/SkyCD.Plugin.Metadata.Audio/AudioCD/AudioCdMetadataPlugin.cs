@@ -23,7 +23,14 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     public string SourceId => "SkyCD.Plugin.Metadata.Audio";
     public string DisplayName => "Audio Cd Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
-    public MediaTargetDescriptor TargetDescriptor => Descriptor;
+    public string TargetFileExtension => AudioCdSchema.TrackExtensions[0].TrimStart('.');
+    public string TargetSchemaId => AudioCdSchema.DiscSchemaId;
+    public int TargetSchemaVersion => AudioCdSchema.DiscSchemaVersion;
+    public IReadOnlyList<string> TargetPropertyKeys => AudioCdSchema.DiscPropertyKeys;
+    public string PartSchemaId => AudioCdSchema.TrackSchemaId;
+    public int PartSchemaVersion => AudioCdSchema.TrackSchemaVersion;
+    public IReadOnlyList<string> PartPropertyKeys => AudioCdSchema.TrackPropertyKeys;
+    public IReadOnlyDictionary<string, string> PartUnits => AudioCdSchema.TrackUnits;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;
@@ -42,7 +49,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
             .ConfigureAwait(false);
         return capture is null
             ? MetadataGatheringResult.Skip(SourceId)
-            : MetadataGatheringResult.Success(SourceId) with { TargetCapture = capture };
+            : MetadataGatheringResult.Success(SourceId) with { TargetParts = capture };
     }
 
     private readonly IDiscTocReader tocReader;
@@ -63,10 +70,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
         this.resolverFactory = resolverFactory;
     }
 
-    public MediaTargetDescriptor Descriptor =>
-        new(PrimaryExtension: AudioCdSchema.TrackExtensions[0].TrimStart('.'));
-
-    private async Task<MediaTargetCapture?> CaptureAsync(MediaTarget request, IDictionary<string, object> properties,
+    private async Task<IReadOnlyList<MediaTargetPart>?> CaptureAsync(MediaTarget request, IDictionary<string, object> properties,
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
     {
         var settings = AudioCdSettings.Parse(request.Settings);
@@ -91,7 +95,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
             return null;
         }
 
-        MediaTargetCapture? capture;
+        IReadOnlyList<MediaTargetPart>? capture;
         try
         {
             capture = await resolverFactory(settings).ResolveAsync(toc, settings, properties, cancellationToken, logger)

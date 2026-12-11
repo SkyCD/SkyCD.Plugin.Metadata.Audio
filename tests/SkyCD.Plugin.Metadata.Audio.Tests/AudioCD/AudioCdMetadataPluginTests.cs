@@ -191,8 +191,8 @@ public sealed class AudioCdMetadataPluginTests
         using var input = new MetadataGatheringInput { MediaRoot = root };
         var properties = new Dictionary<string, object>();
         var result = await plugin.GatherAsync(MetadataTarget.Text(root.Location ?? string.Empty), properties, input, token);
-        return result.TargetCapture is { } capture
-            ? new CapturedDisc(capture.SchemaId, properties, capture.Parts)
+        return result.TargetParts is { } parts
+            ? new CapturedDisc(plugin.TargetSchemaId, properties, parts)
             : null;
     }
 

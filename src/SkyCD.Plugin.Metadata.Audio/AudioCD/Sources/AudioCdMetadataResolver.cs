@@ -33,7 +33,7 @@ public sealed class AudioCdMetadataResolver
         this.coverRenderer = coverRenderer;
     }
 
-    public async Task<MediaTargetCapture?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
+    public async Task<IReadOnlyList<MediaTargetPart>?> ResolveAsync(DiscToc toc, AudioCdSettings settings,
         IDictionary<string, object> properties,
         CancellationToken cancellationToken, ILogger? logger = null)
     {
@@ -60,7 +60,7 @@ public sealed class AudioCdMetadataResolver
         if (discCover is not null)
             properties[KnownPropertyKeys.CoverImage] = discCover;
 
-        return AudioCdSchema.Capture with { Parts = tracks };
+        return tracks;
     }
 
     private async Task<DiscMetadata?> LookupAsync(string musicBrainzDiscId, DiscToc toc, string cddbDiscId,

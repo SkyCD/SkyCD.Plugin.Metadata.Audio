@@ -41,8 +41,14 @@ public static class AudioSchema
         "audio/basic", "audio/x-au", "audio/x-caf"
     ];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [KnownPropertyKeys.Duration] = "s",
+        [KnownPropertyKeys.Bitrate] = "kbps",
+        [KnownPropertyKeys.SampleRate] = "Hz",
+        [KnownPropertyKeys.BitDepth] = "bit"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         KnownPropertyKeys.Title,
         KnownPropertyKeys.Artist,
         KnownPropertyKeys.Album,
@@ -63,14 +69,8 @@ public static class AudioSchema
         KnownPropertyKeys.Container,
         KnownPropertyKeys.HasCoverArt,
         KnownPropertyKeys.TagSource
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [KnownPropertyKeys.Duration] = "s",
-        [KnownPropertyKeys.Bitrate] = "kbps",
-        [KnownPropertyKeys.SampleRate] = "Hz",
-        [KnownPropertyKeys.BitDepth] = "bit"
-    });
+    ];
 
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.CoverImage]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.CoverImage];
 }
