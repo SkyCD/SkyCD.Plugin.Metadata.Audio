@@ -1,3 +1,4 @@
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -30,29 +31,32 @@ public static class AudioCdSchema
 
     public static MediaMetadataSchema Disc { get; } = new(DiscSchemaId, DiscSchemaVersion,
     [
-        new MediaMetadataField(KnownPropertyKeys.Album),
-        new MediaMetadataField(KnownPropertyKeys.Artist),
-        new MediaMetadataField(KnownPropertyKeys.AlbumArtist),
-        new MediaMetadataField(KnownPropertyKeys.Year),
-        new MediaMetadataField(KnownPropertyKeys.Genre),
-        new MediaMetadataField(Country),
-        new MediaMetadataField(Label),
-        new MediaMetadataField(KnownPropertyKeys.TrackCount),
-        new MediaMetadataField(MusicBrainzDiscId),
-        new MediaMetadataField(CddbDiscId),
-        new MediaMetadataField(Source),
-        new MediaMetadataField(KnownPropertyKeys.CoverImage)
+        KnownPropertyKeys.Album,
+        KnownPropertyKeys.Artist,
+        KnownPropertyKeys.AlbumArtist,
+        KnownPropertyKeys.Year,
+        KnownPropertyKeys.Genre,
+        Country,
+        Label,
+        KnownPropertyKeys.TrackCount,
+        MusicBrainzDiscId,
+        CddbDiscId,
+        Source,
+        KnownPropertyKeys.CoverImage
     ]);
 
     public static MediaMetadataSchema Track { get; } = new(TrackSchemaId, TrackSchemaVersion,
     [
-        new MediaMetadataField(KnownPropertyKeys.Title),
-        new MediaMetadataField(KnownPropertyKeys.Artist),
-        new MediaMetadataField(KnownPropertyKeys.Album),
-        new MediaMetadataField(KnownPropertyKeys.TrackNumber),
-        new MediaMetadataField(KnownPropertyKeys.Duration, "s"),
-        new MediaMetadataField(KnownPropertyKeys.CoverImage)
-    ]);
+        KnownPropertyKeys.Title,
+        KnownPropertyKeys.Artist,
+        KnownPropertyKeys.Album,
+        KnownPropertyKeys.TrackNumber,
+        KnownPropertyKeys.Duration,
+        KnownPropertyKeys.CoverImage
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [KnownPropertyKeys.Duration] = "s"
+    });
 
     /// <summary>The extension Windows uses for the virtual track entries of a mounted audio CD.</summary>
     public static readonly IReadOnlyList<string> TrackExtensions = [".cda"];

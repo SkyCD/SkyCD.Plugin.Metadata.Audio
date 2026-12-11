@@ -24,7 +24,7 @@ public class AudioMetadataPluginTests
         Assert.Equal(AudioSchema.ContentTypes, descriptor.ContentTypes);
         Assert.Equal("skycd.audio.metadata", descriptor.Schema.Id);
         Assert.Equal(3, descriptor.Schema.Version);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == "MusicBrainzRecordingId");
+        Assert.Contains("MusicBrainzRecordingId", descriptor.Schema.PropertyKeys);
         Assert.Contains(descriptor.Extensions, extension => extension == ".mp3");
         Assert.Contains(descriptor.Extensions, extension => extension == ".flac");
         Assert.Contains(descriptor.Extensions, extension => extension == ".ogg");
@@ -387,7 +387,7 @@ public class AudioMetadataPluginTests
             var result = await ExtractAsync(audio, ".mp3", null);
 
             Assert.NotEmpty(result);
-            Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
+            Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
         }
     }
 

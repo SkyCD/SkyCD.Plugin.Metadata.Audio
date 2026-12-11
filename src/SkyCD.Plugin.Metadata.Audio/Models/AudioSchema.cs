@@ -1,3 +1,4 @@
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -42,28 +43,34 @@ public static class AudioSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(KnownPropertyKeys.Title),
-        new MediaMetadataField(KnownPropertyKeys.Artist),
-        new MediaMetadataField(KnownPropertyKeys.Album),
-        new MediaMetadataField(KnownPropertyKeys.AlbumArtist),
-        new MediaMetadataField(KnownPropertyKeys.Genre),
-        new MediaMetadataField(MusicBrainzRecordingId),
-        new MediaMetadataField(KnownPropertyKeys.TrackNumber),
-        new MediaMetadataField(KnownPropertyKeys.TrackCount),
-        new MediaMetadataField(KnownPropertyKeys.DiscNumber),
-        new MediaMetadataField(KnownPropertyKeys.DiscCount),
-        new MediaMetadataField(KnownPropertyKeys.Year),
-        new MediaMetadataField(KnownPropertyKeys.Duration, "s"),
-        new MediaMetadataField(KnownPropertyKeys.Bitrate, "kbps"),
-        new MediaMetadataField(KnownPropertyKeys.SampleRate, "Hz"),
-        new MediaMetadataField(KnownPropertyKeys.Channels),
-        new MediaMetadataField(KnownPropertyKeys.BitDepth, "bit"),
-        new MediaMetadataField(KnownPropertyKeys.AudioCodec),
-        new MediaMetadataField(KnownPropertyKeys.Container),
-        new MediaMetadataField(KnownPropertyKeys.HasCoverArt),
-        new MediaMetadataField(KnownPropertyKeys.TagSource)
-    ]);
+        KnownPropertyKeys.Title,
+        KnownPropertyKeys.Artist,
+        KnownPropertyKeys.Album,
+        KnownPropertyKeys.AlbumArtist,
+        KnownPropertyKeys.Genre,
+        MusicBrainzRecordingId,
+        KnownPropertyKeys.TrackNumber,
+        KnownPropertyKeys.TrackCount,
+        KnownPropertyKeys.DiscNumber,
+        KnownPropertyKeys.DiscCount,
+        KnownPropertyKeys.Year,
+        KnownPropertyKeys.Duration,
+        KnownPropertyKeys.Bitrate,
+        KnownPropertyKeys.SampleRate,
+        KnownPropertyKeys.Channels,
+        KnownPropertyKeys.BitDepth,
+        KnownPropertyKeys.AudioCodec,
+        KnownPropertyKeys.Container,
+        KnownPropertyKeys.HasCoverArt,
+        KnownPropertyKeys.TagSource
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [KnownPropertyKeys.Duration] = "s",
+        [KnownPropertyKeys.Bitrate] = "kbps",
+        [KnownPropertyKeys.SampleRate] = "Hz",
+        [KnownPropertyKeys.BitDepth] = "bit"
+    });
 
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.CoverImage)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.CoverImage]);
 }
