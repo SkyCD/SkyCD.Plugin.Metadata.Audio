@@ -13,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.Audio.Models;
 public static class AudioSchema
 {
     public const string MetadataSchemaId = "skycd.audio.metadata";
-    public const int MetadataSchemaVersion = 3;
 
     public const string PreviewSchemaId = "skycd.audio.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string MusicBrainzRecordingId = "MusicBrainzRecordingId";
 
@@ -41,36 +39,5 @@ public static class AudioSchema
         "audio/basic", "audio/x-au", "audio/x-caf"
     ];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [KnownPropertyKeys.Duration] = "s",
-        [KnownPropertyKeys.Bitrate] = "kbps",
-        [KnownPropertyKeys.SampleRate] = "Hz",
-        [KnownPropertyKeys.BitDepth] = "bit"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        KnownPropertyKeys.Title,
-        KnownPropertyKeys.Artist,
-        KnownPropertyKeys.Album,
-        KnownPropertyKeys.AlbumArtist,
-        KnownPropertyKeys.Genre,
-        MusicBrainzRecordingId,
-        KnownPropertyKeys.TrackNumber,
-        KnownPropertyKeys.TrackCount,
-        KnownPropertyKeys.DiscNumber,
-        KnownPropertyKeys.DiscCount,
-        KnownPropertyKeys.Year,
-        KnownPropertyKeys.Duration,
-        KnownPropertyKeys.Bitrate,
-        KnownPropertyKeys.SampleRate,
-        KnownPropertyKeys.Channels,
-        KnownPropertyKeys.BitDepth,
-        KnownPropertyKeys.AudioCodec,
-        KnownPropertyKeys.Container,
-        KnownPropertyKeys.HasCoverArt,
-        KnownPropertyKeys.TagSource
-    ];
-
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.CoverImage];
 }

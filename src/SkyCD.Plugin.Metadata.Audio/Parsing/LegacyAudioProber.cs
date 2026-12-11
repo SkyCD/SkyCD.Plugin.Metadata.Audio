@@ -120,7 +120,7 @@ internal static class LegacyAudioProber
             SampleRateHz = rate,
             Channels = channels,
             BitDepth = bits > 0 ? bits : null,
-            BitrateKbps = bitRate is >= 1000 and <= (double)int.MaxValue * 1000 ? (int)(bitRate / 1000) : null,
+            BitrateBps = bitRate is > 0 and < long.MaxValue ? (long)bitRate : null,
             DurationSeconds = bitRate > 0 ? dataLength * 8 / bitRate : null
         };
     }

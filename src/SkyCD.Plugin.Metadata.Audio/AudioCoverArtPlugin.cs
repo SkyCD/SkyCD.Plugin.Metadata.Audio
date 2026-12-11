@@ -21,7 +21,7 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// </remarks>
 public sealed class AudioCoverArtPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => AudioSchema.PreviewSchemaId;
     public string DisplayName => "Audio Cover Art";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -43,10 +43,6 @@ public sealed class AudioCoverArtPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => AudioSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => AudioSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => AudioSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => AudioSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => AudioSchema.ContentTypes;
     public int GatheringPriority => 0;

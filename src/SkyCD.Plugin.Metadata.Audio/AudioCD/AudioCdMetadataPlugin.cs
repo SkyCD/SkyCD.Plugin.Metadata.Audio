@@ -24,13 +24,6 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     public string DisplayName => "Audio Cd Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
     public IReadOnlyList<string> SupportedExtensions => AudioCdSchema.TrackExtensions;
-    public string OutputSchemaId => AudioCdSchema.DiscSchemaId;
-    public int OutputSchemaVersion => AudioCdSchema.DiscSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => AudioCdSchema.DiscPropertyKeys;
-    public string PartSchemaId => AudioCdSchema.TrackSchemaId;
-    public int PartSchemaVersion => AudioCdSchema.TrackSchemaVersion;
-    public IReadOnlyList<string> PartPropertyKeys => AudioCdSchema.TrackPropertyKeys;
-    public IReadOnlyDictionary<string, string> PartUnits => AudioCdSchema.TrackUnits;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;

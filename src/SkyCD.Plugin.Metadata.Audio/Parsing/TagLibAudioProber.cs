@@ -131,7 +131,7 @@ internal static class TagLibAudioProber
         }
 
         var sampleEntry = container == Mp4 ? FindAudioSampleEntry(properties) : null;
-        probe.BitrateKbps = Positive(properties.AudioBitrate);
+        probe.BitrateBps = Positive(properties.AudioBitrate) * 1000L;
         probe.SampleRateHz = Positive(properties.AudioSampleRate);
         probe.Channels = Positive(properties.AudioChannels);
 

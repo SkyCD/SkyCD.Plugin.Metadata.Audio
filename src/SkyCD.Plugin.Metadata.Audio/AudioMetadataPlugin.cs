@@ -19,7 +19,7 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// </remarks>
 public sealed class AudioMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => AudioSchema.MetadataSchemaId;
     public string DisplayName => "Audio Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -41,10 +41,6 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => AudioSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => AudioSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => AudioSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => AudioSchema.MetadataUnits;
     public IReadOnlyList<string> SupportedExtensions => AudioSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => AudioSchema.ContentTypes;
     public int GatheringPriority => 0;
@@ -79,7 +75,7 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         AddInteger(properties, KnownPropertyKeys.DiscNumber, probe.Tags.DiscNumber);
         AddInteger(properties, KnownPropertyKeys.DiscCount, probe.Tags.DiscCount);
         AddInteger(properties, KnownPropertyKeys.Year, probe.Tags.Year);
-        AddInteger(properties, KnownPropertyKeys.Bitrate, probe.BitrateKbps);
+        AddInteger(properties, KnownPropertyKeys.Bitrate, probe.BitrateBps);
         AddInteger(properties, KnownPropertyKeys.SampleRate, probe.SampleRateHz);
         AddInteger(properties, KnownPropertyKeys.Channels, probe.Channels);
         AddInteger(properties, KnownPropertyKeys.BitDepth, probe.BitDepth);
@@ -102,7 +98,7 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
         }
     }
 
-    private static void AddInteger(IDictionary<string, object> properties, string key, int? number)
+    private static void AddInteger(IDictionary<string, object> properties, string key, long? number)
     {
         if (number is > 0)
         {

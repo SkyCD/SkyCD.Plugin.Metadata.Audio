@@ -25,7 +25,7 @@ internal static class AtlAudioProber
             Codec = container is "wav" or "aiff" ? null : container,
             DurationSeconds = track.DurationMs / 1000.0,
             SampleRateHz = (int)Math.Round(track.SampleRate),
-            BitrateKbps = Positive(track.Bitrate),
+            BitrateBps = Positive(track.Bitrate) * 1000L,
             Channels = Positive(track.ChannelsArrangement?.NbChannels),
             BitDepth = Positive(track.BitDepth)
         };

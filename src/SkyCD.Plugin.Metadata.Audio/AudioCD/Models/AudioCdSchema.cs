@@ -10,11 +10,6 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 /// </summary>
 public static class AudioCdSchema
 {
-    public const string DiscSchemaId = "skycd.audio-cd.disc";
-    public const int DiscSchemaVersion = 2;
-
-    public const string TrackSchemaId = "skycd.audio-cd.track";
-    public const int TrackSchemaVersion = 2;
 
     public const string Country = "Country";
     public const string Label = "Label";
@@ -53,11 +48,6 @@ public static class AudioCdSchema
         KnownPropertyKeys.Duration,
         KnownPropertyKeys.CoverImage
     ];
-
-    public static readonly IReadOnlyDictionary<string, string> TrackUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [KnownPropertyKeys.Duration] = "s"
-    };
 
     /// <summary>The extension Windows uses for the virtual track entries of a mounted audio CD.</summary>
     public static readonly IReadOnlyList<string> TrackExtensions = [".cda"];
