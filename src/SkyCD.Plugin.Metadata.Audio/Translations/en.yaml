@@ -1,0 +1,18 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        audio:
+          exceptions:
+            audio_corrupt_structure_exception: "The audio container is damaged."
+            audio_empty_source_exception: "The audio source is empty."
+            audio_invalid_au_parameters_exception: "The AU audio parameters are invalid."
+            audio_invalid_header_exception: "The audio file header is invalid."
+            audio_invalid_voc_header_fields_exception: "The VOC header contains invalid fields."
+            audio_invalid_voc_parameters_exception: "The VOC audio parameters are invalid."
+            audio_malformed_structure_exception: "The audio container structure could not be read."
+            audio_missing_voc_block_exception: "The VOC file is missing an audio data block."
+            audio_stream_read_exception: "The audio stream could not be read."
+            audio_truncated_voc_block_exception: "The VOC file ends in the middle of an audio block."
+            audio_unsupported_container_exception: "The audio container format is unsupported."
+            audio_unsupported_structure_exception: "The audio container uses an unsupported structure."

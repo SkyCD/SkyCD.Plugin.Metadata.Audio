@@ -34,7 +34,7 @@ public sealed class ExpandedAudioFormatsTests
         string extension, string container, string? codec, bool hasTitle)
     {
         var audio = await ReadFixtureAsync(extension);
-        var descriptor = new AudioMetadataPlugin();
+        var descriptor = new AudioMetadataPlugin(new RecordingTranslationRegistry());
         Assert.Contains("." + extension, descriptor.SupportedExtensions);
         Assert.Contains("." + extension, new AudioCoverArtPlugin().SupportedExtensions);
 
