@@ -16,7 +16,7 @@ internal static class AtlAudioProber
         if (track.AudioFormat.ID == Format.UNKNOWN_FORMAT.ID || !(track.DurationMs > 0) ||
             !(track.SampleRate is >= 1 and <= int.MaxValue))
         {
-            throw new AudioDecodeException($"the {container} stream could not be read");
+            throw new AudioStreamReadException(container);
         }
 
         var probe = new AudioProbe

@@ -89,7 +89,7 @@ public class AudioCoverArtPluginTests
     [Fact]
     public async Task CorruptSource_FailsWithADecodeError()
     {
-        await Assert.ThrowsAsync<AudioDecodeException>(
+        await Assert.ThrowsAnyAsync<AudioDecodeException>(
             () => RenderAsync(AudioFixtures.NotAudio(), ".mp3", "audio/mpeg"));
     }
 

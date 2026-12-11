@@ -49,7 +49,7 @@ public sealed class DiscIdCalculatorTests
     {
         var toc = new DiscToc(1, [150, 100], 95462);
 
-        Assert.Throws<AudioCdTocException>(() => DiscIdCalculator.ComputeMusicBrainzDiscId(toc));
-        Assert.Throws<AudioCdTocException>(() => DiscIdCalculator.ComputeCddbDiscId(toc));
+        Assert.ThrowsAny<AudioCdTocException>(() => DiscIdCalculator.ComputeMusicBrainzDiscId(toc));
+        Assert.ThrowsAny<AudioCdTocException>(() => DiscIdCalculator.ComputeCddbDiscId(toc));
     }
 }

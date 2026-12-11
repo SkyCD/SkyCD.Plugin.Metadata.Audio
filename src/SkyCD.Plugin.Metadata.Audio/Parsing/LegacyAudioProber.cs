@@ -20,7 +20,7 @@ internal static class LegacyAudioProber
         var vocHeader = await reader.ReadAsync(0, 26, cancellationToken).ConfigureAwait(false);
         if (vocHeader.Length < 26 || !vocHeader.Span.StartsWith("Creative Voice File\u001a"u8))
         {
-            throw Invalid("voc");
+            throw new AudioInvalidHeaderException("voc");
         }
 
         long offset = BinaryPrimitives.ReadUInt16LittleEndian(vocHeader.Span[20..]);
@@ -28,7 +28,7 @@ internal static class LegacyAudioProber
         var checksum = BinaryPrimitives.ReadUInt16LittleEndian(vocHeader.Span[24..]);
         if (offset < 26 || checksum != unchecked((ushort)(0x1233 - version)))
         {
-            throw Invalid("voc");
+            throw new AudioInvalidVocHeaderFieldsException();
         }
 
         int? extendedRate = null;
@@ -46,7 +46,7 @@ internal static class LegacyAudioProber
             var dataOffset = offset + 4;
             if (size > reader.Length - dataOffset)
             {
-                throw Invalid("voc");
+                throw new AudioTruncatedVocBlockException();
             }
 
             switch (block.Span[0])
@@ -72,21 +72,21 @@ internal static class LegacyAudioProber
             offset = dataOffset + size;
         }
 
-        throw Invalid("voc");
+        throw new AudioMissingVocBlockException();
     }
 
     private static async Task<ReadOnlyMemory<byte>> ReadVocBlockAsync(
         AudioSourceReader reader, long offset, int size, CancellationToken cancellationToken)
     {
         var header = await reader.ReadAsync(offset, size, cancellationToken).ConfigureAwait(false);
-        return header.Length == size ? header : throw Invalid("voc");
+        return header.Length == size ? header : throw new AudioTruncatedVocBlockException();
     }
 
     private static AudioProbe ReadAu(ReadOnlySpan<byte> header, long length)
     {
         if (header.Length < 24 || !header.StartsWith(".snd"u8))
         {
-            throw Invalid("au");
+            throw new AudioInvalidHeaderException("au");
         }
 
         var offset = BinaryPrimitives.ReadUInt32BigEndian(header[4..]);
@@ -97,7 +97,7 @@ internal static class LegacyAudioProber
         var dataLength = size == uint.MaxValue ? length - offset : size;
         if (offset < 24 || dataLength <= 0 || dataLength > length - offset || rate <= 0 || channels <= 0)
         {
-            throw Invalid("au");
+            throw new AudioInvalidAuParametersException();
         }
 
         var (codec, bits) = encoding switch
@@ -129,7 +129,7 @@ internal static class LegacyAudioProber
     {
         if (rate <= 0 || channels <= 0)
         {
-            throw Invalid("voc");
+            throw new AudioInvalidVocParametersException();
         }
 
         return new AudioProbe
@@ -150,7 +150,4 @@ internal static class LegacyAudioProber
             BitDepth = bits is > 0 ? bits : encoding is 0 or 6 or 7 ? 8 : null
         };
     }
-
-    private static AudioDecodeException Invalid(string container) =>
-        new($"the {container} header or audio block is invalid");
 }

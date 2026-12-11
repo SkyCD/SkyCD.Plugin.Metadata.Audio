@@ -119,7 +119,7 @@ public sealed class ExpandedAudioFormatsTests
     [InlineData(".opus")]
     public async Task RejectsNonAudioBytes(string extension)
     {
-        await Assert.ThrowsAsync<AudioDecodeException>(() =>
+        await Assert.ThrowsAnyAsync<AudioDecodeException>(() =>
             AudioMetadataPluginTests.ExtractAsync(AudioFixtures.NotAudio(), extension, null));
     }
 

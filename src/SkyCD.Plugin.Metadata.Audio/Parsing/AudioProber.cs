@@ -60,7 +60,7 @@ internal static class AudioProber
         }
         if (container.Length == 0)
         {
-            throw new AudioDecodeException("the bytes match no supported audio container");
+            throw new AudioUnsupportedContainerException();
         }
 
         return container switch

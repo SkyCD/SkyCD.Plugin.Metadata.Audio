@@ -25,7 +25,7 @@ internal sealed class AudioSourceReader
         Length = input.Stream.Length;
         if (Length <= 0)
         {
-            throw new AudioDecodeException("the source is empty");
+            throw new AudioEmptySourceException();
         }
     }
 
