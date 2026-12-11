@@ -195,7 +195,7 @@ public sealed class AudioCdMetadataResolver
                 values[KnownPropertyKeys.CoverImage] = cover;
 
             tracks.Add(new IndexWorkItem(FormattableString.Invariant($"Track{number:00}.cda"), 0,
-                static _ => Task.FromResult(Stream.Null))
+                static _ => Task.FromResult<Stream>(new MemoryStream()))
             {
                 Properties = values
             });
