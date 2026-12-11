@@ -67,8 +67,8 @@ public sealed class AudioCdMetadataPluginTests
 
         Assert.NotNull(Cover(capture!.Properties));
         Assert.All(capture.Parts!, track => Assert.NotNull(Cover(track.Properties)));
-        Assert.Equal(100, LongestEdge(Cover(capture.Properties)!.Data.ToArray()));
-        Assert.Equal(50, LongestEdge(Cover(capture.Parts![0].Properties)!.Data.ToArray()));
+        Assert.Equal(100, LongestEdge(Cover(capture.Properties)!));
+        Assert.Equal(50, LongestEdge(Cover(capture.Parts![0].Properties)!));
     }
 
     [Fact]
@@ -208,8 +208,8 @@ public sealed class AudioCdMetadataPluginTests
     private static double Number(IReadOnlyDictionary<string, object> values, string key) =>
         Assert.IsType<double>(values[key]);
 
-    private static MediaPreviewArtifact? Cover(IReadOnlyDictionary<string, object> values) =>
-        Find(values, KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
+    private static byte[]? Cover(IReadOnlyDictionary<string, object> values) =>
+        Find(values, KnownPropertyKeys.CoverImage) as byte[];
 
     private static int LongestEdge(byte[] png)
     {

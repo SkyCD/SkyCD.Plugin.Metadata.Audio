@@ -68,7 +68,7 @@ public sealed class AudioCoverArtPlugin : IMetadataGatherer
         }
 
         input.Progress?.Report(new MediaProgress(1));
-        properties[KnownPropertyKeys.CoverImage] = new MediaPreviewArtifact(cover.ContentType, cover.Data);
+        properties[KnownPropertyKeys.CoverImage] = cover.Data;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

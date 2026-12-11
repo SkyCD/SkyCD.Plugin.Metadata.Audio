@@ -98,7 +98,7 @@ public sealed class AudioCdMetadataResolver
         return null;
     }
 
-    private async Task<(MediaPreviewArtifact? Disc, MediaPreviewArtifact? Track)> ResolveCoversAsync(
+    private async Task<(byte[]? Disc, byte[]? Track)> ResolveCoversAsync(
         string? releaseId, AudioCdSettings settings, CancellationToken cancellationToken, ILogger? logger = null)
     {
         if (string.IsNullOrWhiteSpace(releaseId) || (!settings.DiscCovers && !settings.TrackCovers))
@@ -164,7 +164,7 @@ public sealed class AudioCdMetadataResolver
     }
 
     private static IReadOnlyList<MediaTargetPart> BuildTracks(DiscMetadata disc, DiscToc toc,
-        AudioCdSettings settings, MediaPreviewArtifact? cover)
+        AudioCdSettings settings, byte[]? cover)
     {
         var tracks = new List<MediaTargetPart>(toc.TrackCount);
 

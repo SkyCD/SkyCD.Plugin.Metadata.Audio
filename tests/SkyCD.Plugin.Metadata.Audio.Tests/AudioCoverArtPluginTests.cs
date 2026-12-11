@@ -29,9 +29,9 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.Mp3(), ".mp3", "audio/mpeg");
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/jpeg", artifact.ContentType);
-        Assert.Equal(AudioFixtures.JpegBytes, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(AudioFixtures.JpegBytes, artifact);
     }
 
     [Fact]
@@ -39,9 +39,9 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.Flac(), ".flac", "audio/flac");
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/jpeg", artifact.ContentType);
-        Assert.Equal(AudioFixtures.JpegBytes, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(AudioFixtures.JpegBytes, artifact);
     }
 
     [Fact]
@@ -49,9 +49,9 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.OggVorbis(), ".ogg", "audio/ogg");
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(AudioFixtures.PngBytes, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(AudioFixtures.PngBytes, artifact);
     }
 
     [Fact]
@@ -59,9 +59,9 @@ public class AudioCoverArtPluginTests
     {
         var result = await RenderAsync(AudioFixtures.M4a(), ".m4a", "audio/mp4");
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(AudioFixtures.PngBytes, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(AudioFixtures.PngBytes, artifact);
     }
 
     [Fact]
@@ -106,6 +106,6 @@ public class AudioCoverArtPluginTests
         Assert.Equal(0, source.ChargedBytes);
     }
 
-    private static async Task<MediaPreviewArtifact?> RenderAsync(byte[] audio, string extension, string contentType) =>
+    private static async Task<byte[]?> RenderAsync(byte[] audio, string extension, string contentType) =>
         await AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(), extension, contentType, new ByteArrayMetadataStream(audio), CancellationToken.None);
 }

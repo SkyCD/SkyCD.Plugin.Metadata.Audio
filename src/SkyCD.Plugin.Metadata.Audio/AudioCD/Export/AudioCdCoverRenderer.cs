@@ -11,7 +11,7 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
 /// </summary>
 public sealed class AudioCdCoverRenderer
 {
-    public MediaPreviewArtifact? Render(byte[] data, string contentType, int longestEdge)
+    public byte[]? Render(byte[] data, string contentType, int longestEdge)
     {
         if (data.Length == 0 || longestEdge <= 0)
         {
@@ -34,7 +34,7 @@ public sealed class AudioCdCoverRenderer
         var (width, height) = CoverImageRenderer.ScaleTo(original.Width, original.Height, longestEdge);
         if (width == original.Width && height == original.Height)
         {
-            return new MediaPreviewArtifact(contentType, data);
+            return data;
         }
 
         using var resized = original.Resize(
@@ -48,6 +48,6 @@ public sealed class AudioCdCoverRenderer
         using var image = SKImage.FromBitmap(resized);
         using var previewData = image.Encode(SKEncodedImageFormat.Png, 90);
         var encoded = previewData?.ToArray();
-        return encoded is null ? null : new MediaPreviewArtifact("image/png", encoded);
+        return encoded is null ? null : encoded;
     }
 }

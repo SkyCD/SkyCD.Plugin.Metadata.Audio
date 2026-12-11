@@ -100,9 +100,9 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.GetCoverAsync(new AudioCoverArtPlugin(), ".wav", "audio/wav", new ByteArrayMetadataStream(audio), CancellationToken.None);
 
-        var cover = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/jpeg", cover.ContentType);
-        Assert.Equal(AudioFixtures.JpegBytes, cover.Data.ToArray());
+        var cover = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(AudioFixtures.JpegBytes, cover);
     }
 
     [Theory]
