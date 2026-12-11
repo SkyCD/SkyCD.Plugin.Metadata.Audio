@@ -20,15 +20,15 @@ public class AudioMetadataPluginTests
     {
         var descriptor = new AudioMetadataPlugin();
 
-        Assert.Equal(AudioSchema.Extensions, descriptor.FileExtensions);
-        Assert.Equal(AudioSchema.ContentTypes, descriptor.FileContentTypes);
+        Assert.Equal(AudioSchema.Extensions, descriptor.SupportedExtensions);
+        Assert.Equal(AudioSchema.ContentTypes, descriptor.SupportedContentTypes);
         Assert.Equal("skycd.audio.metadata", descriptor.OutputSchemaId);
         Assert.Equal(3, descriptor.OutputSchemaVersion);
         Assert.Contains("MusicBrainzRecordingId", descriptor.OutputPropertyKeys);
-        Assert.Contains(descriptor.FileExtensions, extension => extension == ".mp3");
-        Assert.Contains(descriptor.FileExtensions, extension => extension == ".flac");
-        Assert.Contains(descriptor.FileExtensions, extension => extension == ".ogg");
-        Assert.Contains(descriptor.FileExtensions, extension => extension == ".m4a");
+        Assert.Contains(descriptor.SupportedExtensions, extension => extension == ".mp3");
+        Assert.Contains(descriptor.SupportedExtensions, extension => extension == ".flac");
+        Assert.Contains(descriptor.SupportedExtensions, extension => extension == ".ogg");
+        Assert.Contains(descriptor.SupportedExtensions, extension => extension == ".m4a");
     }
 
     [Fact]

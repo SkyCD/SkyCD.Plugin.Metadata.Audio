@@ -47,10 +47,10 @@ public sealed class AudioCoverArtPlugin : IMetadataGatherer
     public int OutputSchemaVersion => AudioSchema.PreviewSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => AudioSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => AudioSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => AudioSchema.ContentTypes;
-    public int FilePriority => 0;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => AudioSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => AudioSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
