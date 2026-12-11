@@ -22,11 +22,10 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => "SkyCD.Plugin.Metadata.Audio";
     public string DisplayName => "Audio Cd Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.Target;
     public IReadOnlyList<string> SupportedExtensions => AudioCdSchema.TrackExtensions;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -35,7 +34,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         var capture = await CaptureAsync(input.MediaRoot!, properties, input.Progress, cancellationToken)
