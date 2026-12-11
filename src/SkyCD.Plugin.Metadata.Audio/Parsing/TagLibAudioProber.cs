@@ -53,17 +53,17 @@ internal static class TagLibAudioProber
         }
         catch (TagLib.CorruptFileException exception)
         {
-            throw new AudioDecodeException($"the {container} structure is corrupt: {exception.Message}", exception);
+            throw new AudioCorruptStructureException(container, exception);
         }
         catch (TagLib.UnsupportedFormatException exception)
         {
-            throw new AudioDecodeException($"the {container} structure is not supported: {exception.Message}", exception);
+            throw new AudioUnsupportedStructureException(container, exception);
         }
         catch (Exception exception) when (exception is EndOfStreamException or ArgumentException or IndexOutOfRangeException or OverflowException)
         {
             // TagLibSharp's readers throw plain BCL exceptions on malformed length fields; none of them mean the
             // source was readable, so they are converted to the plugin's own failure instead of leaking.
-            throw new AudioDecodeException($"the {container} structure is malformed: {exception.Message}", exception);
+            throw new AudioMalformedStructureException(container, exception);
         }
     }
 

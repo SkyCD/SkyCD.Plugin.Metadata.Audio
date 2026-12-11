@@ -309,7 +309,7 @@ public class AudioMetadataPluginTests
     public async Task NonAudioBytes_FailWithADecodeErrorForEachClaimedExtension(string extension, string contentType)
     {
         // A file catalogued as audio whose bytes match no container must fail, not report an empty result.
-        await Assert.ThrowsAsync<AudioDecodeException>(
+        await Assert.ThrowsAnyAsync<AudioDecodeException>(
             () => ExtractAsync(AudioFixtures.NotAudio(), extension, contentType));
     }
 
@@ -328,14 +328,14 @@ public class AudioMetadataPluginTests
             _ => AudioFixtures.M4a()
         };
 
-        await Assert.ThrowsAsync<AudioDecodeException>(
+        await Assert.ThrowsAnyAsync<AudioDecodeException>(
             () => ExtractAsync(AudioFixtures.HeaderOnly(audio, 16), extension, contentType));
     }
 
     [Fact]
     public async Task EmptySource_FailsWithADecodeError()
     {
-        await Assert.ThrowsAsync<AudioDecodeException>(() => ExtractAsync([], ".mp3", "audio/mpeg"));
+        await Assert.ThrowsAnyAsync<AudioDecodeException>(() => ExtractAsync([], ".mp3", "audio/mpeg"));
     }
 
     [Fact]

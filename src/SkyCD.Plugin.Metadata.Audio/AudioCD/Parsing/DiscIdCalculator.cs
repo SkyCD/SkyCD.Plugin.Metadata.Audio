@@ -65,7 +65,7 @@ public static class DiscIdCalculator
         var totalSeconds = lastSeconds - firstSeconds;
         if (totalSeconds is < 0 or > 0xFFFF)
         {
-            throw new AudioCdTocException("The playing time is outside the range the freedb id can encode.");
+            throw new AudioCdFreedbDurationLimitException();
         }
 
         var id = ((checksum % 0xFF) << 24) | (totalSeconds << 8) | toc.TrackCount;
@@ -88,7 +88,7 @@ public static class DiscIdCalculator
     {
         if (!toc.IsValid())
         {
-            throw new AudioCdTocException("The table of contents is outside the range both disc id schemes support.");
+            throw new AudioCdDiscIdTocLimitException();
         }
     }
 }
