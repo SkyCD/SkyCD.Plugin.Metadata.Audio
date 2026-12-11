@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Buffers.Binary;
@@ -39,14 +40,14 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, "." + extension, null);
 
-        Assert.Equal(container, AudioMetadataPluginTests.Text(result, AudioSchema.Container));
-        Assert.Equal(codec, AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
+        Assert.Equal(container, AudioMetadataPluginTests.Text(result, KnownPropertyKeys.Container));
+        Assert.Equal(codec, AudioMetadataPluginTests.Text(result, KnownPropertyKeys.AudioCodec));
         Assert.Equal(extension == "voc" ? 47619 : 48000,
-            AudioMetadataPluginTests.Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(1, AudioMetadataPluginTests.Integer(result, AudioSchema.Channels));
+            AudioMetadataPluginTests.Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(1, AudioMetadataPluginTests.Integer(result, KnownPropertyKeys.Channels));
         if (hasTitle)
         {
-            Assert.Equal("Fixture Title", AudioMetadataPluginTests.Text(result, AudioSchema.Title));
+            Assert.Equal("Fixture Title", AudioMetadataPluginTests.Text(result, KnownPropertyKeys.Title));
         }
     }
 
@@ -68,10 +69,10 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, ".ape", "audio/ape");
 
-        Assert.Equal("ape", AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
-        Assert.Equal(48000, AudioMetadataPluginTests.Integer(result, AudioSchema.SampleRate));
-        Assert.Equal(24, AudioMetadataPluginTests.Integer(result, AudioSchema.BitDepth));
-        Assert.Equal(1, AudioMetadataPluginTests.Number(result, AudioSchema.Duration));
+        Assert.Equal("ape", AudioMetadataPluginTests.Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal(48000, AudioMetadataPluginTests.Integer(result, KnownPropertyKeys.SampleRate));
+        Assert.Equal(24, AudioMetadataPluginTests.Integer(result, KnownPropertyKeys.BitDepth));
+        Assert.Equal(1, AudioMetadataPluginTests.Number(result, KnownPropertyKeys.Duration));
     }
 
     [Fact]
@@ -81,8 +82,8 @@ public sealed class ExpandedAudioFormatsTests
 
         var result = await AudioMetadataPluginTests.ExtractAsync(audio, ".mp3", "audio/mpeg");
 
-        Assert.Equal("aac", AudioMetadataPluginTests.Text(result, AudioSchema.Codec));
-        Assert.Equal("Test Title", AudioMetadataPluginTests.Text(result, AudioSchema.Title));
+        Assert.Equal("aac", AudioMetadataPluginTests.Text(result, KnownPropertyKeys.AudioCodec));
+        Assert.Equal("Test Title", AudioMetadataPluginTests.Text(result, KnownPropertyKeys.Title));
     }
 
     [Fact]

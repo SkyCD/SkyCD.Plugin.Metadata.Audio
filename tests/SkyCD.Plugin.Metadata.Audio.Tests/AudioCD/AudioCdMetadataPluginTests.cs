@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -23,19 +24,19 @@ public sealed class AudioCdMetadataPluginTests
 
         Assert.NotNull(capture);
         Assert.Equal("skycd.audio-cd.disc", capture.Schema.Id);
-        Assert.Equal("Test Album", Text(capture.Properties, AudioCdSchema.Album));
-        Assert.Equal("Test Artist", Text(capture.Properties, AudioCdSchema.Artist));
-        Assert.Equal("Test Artist", Text(capture.Properties, AudioCdSchema.AlbumArtist));
-        Assert.Equal(1999L, Integer(capture.Properties, AudioCdSchema.Year));
-        Assert.Equal(6L, Integer(capture.Properties, AudioCdSchema.TrackCount));
+        Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
+        Assert.Equal("Test Artist", Text(capture.Properties, KnownPropertyKeys.Artist));
+        Assert.Equal("Test Artist", Text(capture.Properties, KnownPropertyKeys.AlbumArtist));
+        Assert.Equal(1999L, Integer(capture.Properties, KnownPropertyKeys.Year));
+        Assert.Equal(6L, Integer(capture.Properties, KnownPropertyKeys.TrackCount));
         Assert.Equal("49HHV7Eb8UKF3aQiNmu1GR8vKTY-", Text(capture.Properties, AudioCdSchema.MusicBrainzDiscId));
         Assert.Equal("musicbrainz", Text(capture.Properties, AudioCdSchema.Source));
 
         Assert.Equal(6, capture.Parts!.Count);
-        Assert.Equal("Opening", Text(capture.Parts![0].Properties, AudioCdSchema.Title));
-        Assert.Equal(1L, Integer(capture.Parts![0].Properties, AudioCdSchema.TrackNumber));
-        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Properties, AudioCdSchema.Length));
-        Assert.Equal("Test Album", Text(capture.Parts![0].Properties, AudioCdSchema.Album));
+        Assert.Equal("Opening", Text(capture.Parts![0].Properties, KnownPropertyKeys.Title));
+        Assert.Equal(1L, Integer(capture.Parts![0].Properties, KnownPropertyKeys.TrackNumber));
+        Assert.Equal(Math.Round((15363 - 150) / 75d, 3), Number(capture.Parts![0].Properties, KnownPropertyKeys.Duration));
+        Assert.Equal("Test Album", Text(capture.Parts![0].Properties, KnownPropertyKeys.Album));
     }
 
     [Fact]
@@ -48,12 +49,12 @@ public sealed class AudioCdMetadataPluginTests
             AudioCdSettings.Parse(AudioCdFixtures.Settings((AudioCdSettings.TrackArtistTagsKey, "false"))),
             mb: AudioCdFixtures.MusicBrainzMetadata());
 
-        Assert.Null(Find(withoutDiscArtist!.Properties, AudioCdSchema.Artist));
-        Assert.Null(Find(withoutDiscArtist.Properties, AudioCdSchema.AlbumArtist));
-        Assert.Equal("Test Artist", Text(withoutDiscArtist.Parts![0].Properties, AudioCdSchema.Artist));
+        Assert.Null(Find(withoutDiscArtist!.Properties, KnownPropertyKeys.Artist));
+        Assert.Null(Find(withoutDiscArtist.Properties, KnownPropertyKeys.AlbumArtist));
+        Assert.Equal("Test Artist", Text(withoutDiscArtist.Parts![0].Properties, KnownPropertyKeys.Artist));
 
-        Assert.NotNull(Find(withoutTrackArtist!.Properties, AudioCdSchema.Artist));
-        Assert.Null(Find(withoutTrackArtist.Parts![0].Properties, AudioCdSchema.Artist));
+        Assert.NotNull(Find(withoutTrackArtist!.Properties, KnownPropertyKeys.Artist));
+        Assert.Null(Find(withoutTrackArtist.Parts![0].Properties, KnownPropertyKeys.Artist));
     }
 
     [Fact]
@@ -208,7 +209,7 @@ public sealed class AudioCdMetadataPluginTests
         Assert.IsType<double>(values[key]);
 
     private static MediaPreviewArtifact? Cover(IReadOnlyDictionary<string, object> values) =>
-        Find(values, MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        Find(values, KnownPropertyKeys.CoverImage) as MediaPreviewArtifact;
 
     private static int LongestEdge(byte[] png)
     {

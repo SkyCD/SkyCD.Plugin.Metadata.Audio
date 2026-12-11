@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -57,7 +58,7 @@ public sealed class AudioCdMetadataResolver
 
         WriteDiscProperties(properties, disc, toc, musicBrainzDiscId, cddbDiscId, settings);
         if (discCover is not null)
-            properties[MetadataPropertyNames.Preview] = discCover;
+            properties[KnownPropertyKeys.CoverImage] = discCover;
 
         return new MediaTargetCapture(AudioCdSchema.Disc, AudioCdSchema.Track, tracks);
     }
@@ -140,23 +141,23 @@ public sealed class AudioCdMetadataResolver
     private static void WriteDiscProperties(IDictionary<string, object> values, DiscMetadata disc, DiscToc toc, string musicBrainzDiscId,
         string cddbDiscId, AudioCdSettings settings)
     {
-        AddText(values, AudioCdSchema.Album, disc.Album);
+        AddText(values, KnownPropertyKeys.Album, disc.Album);
 
         if (settings.DiscArtistTags)
         {
-            AddText(values, AudioCdSchema.Artist, disc.Artist);
-            AddText(values, AudioCdSchema.AlbumArtist, disc.AlbumArtist);
+            AddText(values, KnownPropertyKeys.Artist, disc.Artist);
+            AddText(values, KnownPropertyKeys.AlbumArtist, disc.AlbumArtist);
         }
 
         if (disc.Year is { } year)
         {
-            values[AudioCdSchema.Year] = year;
+            values[KnownPropertyKeys.Year] = year;
         }
 
-        AddText(values, AudioCdSchema.Genre, disc.Genre);
+        AddText(values, KnownPropertyKeys.Genre, disc.Genre);
         AddText(values, AudioCdSchema.Country, disc.Country);
         AddText(values, AudioCdSchema.Label, disc.Label);
-        values[AudioCdSchema.TrackCount] = toc.TrackCount;
+        values[KnownPropertyKeys.TrackCount] = toc.TrackCount;
         AddText(values, AudioCdSchema.MusicBrainzDiscId, musicBrainzDiscId);
         AddText(values, AudioCdSchema.CddbDiscId, cddbDiscId);
         AddText(values, AudioCdSchema.Source, disc.SourceKey);
@@ -173,23 +174,23 @@ public sealed class AudioCdMetadataResolver
             var source = index < disc.Tracks.Count ? disc.Tracks[index] : null;
 
             var values = new Dictionary<string, object>();
-            AddText(values, AudioCdSchema.Title, source?.Title);
+            AddText(values, KnownPropertyKeys.Title, source?.Title);
             if (settings.TrackArtistTags)
             {
-                AddText(values, AudioCdSchema.Artist, source?.Artist ?? disc.AlbumArtist);
+                AddText(values, KnownPropertyKeys.Artist, source?.Artist ?? disc.AlbumArtist);
             }
 
-            AddText(values, AudioCdSchema.Album, disc.Album);
-            values[AudioCdSchema.TrackNumber] = number;
+            AddText(values, KnownPropertyKeys.Album, disc.Album);
+            values[KnownPropertyKeys.TrackNumber] = number;
 
             var endFrame = index + 1 < toc.TrackOffsetsFrames.Count
                 ? toc.TrackOffsetsFrames[index + 1]
                 : toc.LeadOutFrames;
             var lengthSeconds = Math.Round((endFrame - toc.TrackOffsetsFrames[index]) / 75d, 3);
-            values[AudioCdSchema.Length] = lengthSeconds;
+            values[KnownPropertyKeys.Duration] = lengthSeconds;
 
             if (settings.TrackCovers && cover is not null)
-                values[MetadataPropertyNames.Preview] = cover;
+                values[KnownPropertyKeys.CoverImage] = cover;
 
             tracks.Add(new MediaTargetPart(number, values));
         }

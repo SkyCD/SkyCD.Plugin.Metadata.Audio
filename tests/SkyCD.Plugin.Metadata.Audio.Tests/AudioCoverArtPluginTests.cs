@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
@@ -19,8 +20,8 @@ public class AudioCoverArtPluginTests
 
         Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
         Assert.Equal("skycd.audio.preview", descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(2, descriptor.Schema.Version);
+        Assert.Equal(KnownPropertyKeys.CoverImage, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public class AudioCoverArtPluginTests
 
         // ...and the metadata still says the source carries art, which is the honest "too large" state.
         var metadata = await AudioMetadataPluginTests.ExtractAsync(audio, ".mp3", "audio/mpeg");
-        Assert.True(AudioMetadataPluginTests.Boolean(metadata, AudioSchema.HasCoverArt));
+        Assert.True(AudioMetadataPluginTests.Boolean(metadata, KnownPropertyKeys.HasCoverArt));
     }
 
     [Fact]

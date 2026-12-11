@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -11,41 +12,12 @@ namespace SkyCD.Plugin.Metadata.Audio.Models;
 public static class AudioSchema
 {
     public const string MetadataSchemaId = "skycd.audio.metadata";
-    public const int MetadataSchemaVersion = 2;
+    public const int MetadataSchemaVersion = 3;
 
     public const string PreviewSchemaId = "skycd.audio.preview";
-    public const int PreviewSchemaVersion = 1;
+    public const int PreviewSchemaVersion = 2;
 
-    public const string Title = "Title";
-    public const string Artist = "Artist";
-    public const string Album = "Album";
-    public const string AlbumArtist = "AlbumArtist";
-    public const string Genre = "Genre";
     public const string MusicBrainzRecordingId = "MusicBrainzRecordingId";
-    public const string TrackNumber = "TrackNumber";
-    public const string TrackCount = "TrackCount";
-    public const string DiscNumber = "DiscNumber";
-    public const string DiscCount = "DiscCount";
-    public const string Year = "Year";
-
-    /// <summary>Playback length in seconds.</summary>
-    public const string Duration = "Duration";
-
-    public const string Bitrate = "Bitrate";
-    public const string SampleRate = "SampleRate";
-    public const string Channels = "Channels";
-    public const string BitDepth = "BitDepth";
-
-    /// <summary>Codec of the audio stream, for example <c>mp3</c>, <c>flac</c>, <c>vorbis</c> or <c>aac</c>.</summary>
-    public const string Codec = "Codec";
-
-    /// <summary>Container detected from the bytes rather than the file name, for example <c>mp3</c> or <c>mp4</c>.</summary>
-    public const string Container = "Container";
-
-    public const string HasCoverArt = "HasCoverArt";
-
-    /// <summary>Where the tags came from, for example <c>id3v2.3</c>, <c>id3v1</c>, <c>vorbis-comment</c> or <c>itunes-atom</c>.</summary>
-    public const string TagSource = "TagSource";
 
     /// <summary>
     /// Extensions the plugin claims. <c>.mp4</c> is deliberately absent: that container is claimed by the
@@ -70,28 +42,28 @@ public static class AudioSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Artist),
-        new MediaMetadataField(Album),
-        new MediaMetadataField(AlbumArtist),
-        new MediaMetadataField(Genre),
+        new MediaMetadataField(KnownPropertyKeys.Title),
+        new MediaMetadataField(KnownPropertyKeys.Artist),
+        new MediaMetadataField(KnownPropertyKeys.Album),
+        new MediaMetadataField(KnownPropertyKeys.AlbumArtist),
+        new MediaMetadataField(KnownPropertyKeys.Genre),
         new MediaMetadataField(MusicBrainzRecordingId),
-        new MediaMetadataField(TrackNumber),
-        new MediaMetadataField(TrackCount),
-        new MediaMetadataField(DiscNumber),
-        new MediaMetadataField(DiscCount),
-        new MediaMetadataField(Year),
-        new MediaMetadataField(Duration, "s"),
-        new MediaMetadataField(Bitrate, "kbps"),
-        new MediaMetadataField(SampleRate, "Hz"),
-        new MediaMetadataField(Channels),
-        new MediaMetadataField(BitDepth, "bit"),
-        new MediaMetadataField(Codec),
-        new MediaMetadataField(Container),
-        new MediaMetadataField(HasCoverArt),
-        new MediaMetadataField(TagSource)
+        new MediaMetadataField(KnownPropertyKeys.TrackNumber),
+        new MediaMetadataField(KnownPropertyKeys.TrackCount),
+        new MediaMetadataField(KnownPropertyKeys.DiscNumber),
+        new MediaMetadataField(KnownPropertyKeys.DiscCount),
+        new MediaMetadataField(KnownPropertyKeys.Year),
+        new MediaMetadataField(KnownPropertyKeys.Duration, "s"),
+        new MediaMetadataField(KnownPropertyKeys.Bitrate, "kbps"),
+        new MediaMetadataField(KnownPropertyKeys.SampleRate, "Hz"),
+        new MediaMetadataField(KnownPropertyKeys.Channels),
+        new MediaMetadataField(KnownPropertyKeys.BitDepth, "bit"),
+        new MediaMetadataField(KnownPropertyKeys.AudioCodec),
+        new MediaMetadataField(KnownPropertyKeys.Container),
+        new MediaMetadataField(KnownPropertyKeys.HasCoverArt),
+        new MediaMetadataField(KnownPropertyKeys.TagSource)
     ]);
 
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.CoverImage)]);
 }
