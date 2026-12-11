@@ -60,7 +60,7 @@ public sealed class AudioCdMetadataResolver
         if (discCover is not null)
             properties[KnownPropertyKeys.CoverImage] = discCover;
 
-        return new MediaTargetCapture(AudioCdSchema.Disc, AudioCdSchema.Track, tracks);
+        return AudioCdSchema.Capture with { Parts = tracks };
     }
 
     private async Task<DiscMetadata?> LookupAsync(string musicBrainzDiscId, DiscToc toc, string cddbDiscId,

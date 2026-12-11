@@ -41,7 +41,7 @@ public static class AudioSchema
         "audio/basic", "audio/x-au", "audio/x-caf"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
         KnownPropertyKeys.Title,
         KnownPropertyKeys.Artist,
@@ -72,5 +72,5 @@ public static class AudioSchema
     });
 
     /// <summary>Preview results carry the embedded picture itself rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.CoverImage]);
+    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.CoverImage]);
 }

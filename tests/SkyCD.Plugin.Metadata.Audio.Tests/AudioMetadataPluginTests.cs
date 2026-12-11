@@ -22,9 +22,9 @@ public class AudioMetadataPluginTests
 
         Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
         Assert.Equal(AudioSchema.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal("skycd.audio.metadata", descriptor.Schema.Id);
-        Assert.Equal(3, descriptor.Schema.Version);
-        Assert.Contains("MusicBrainzRecordingId", descriptor.Schema.PropertyKeys);
+        Assert.Equal("skycd.audio.metadata", descriptor.SchemaId);
+        Assert.Equal(3, descriptor.SchemaVersion);
+        Assert.Contains("MusicBrainzRecordingId", descriptor.PropertyKeys);
         Assert.Contains(descriptor.Extensions, extension => extension == ".mp3");
         Assert.Contains(descriptor.Extensions, extension => extension == ".flac");
         Assert.Contains(descriptor.Extensions, extension => extension == ".ogg");

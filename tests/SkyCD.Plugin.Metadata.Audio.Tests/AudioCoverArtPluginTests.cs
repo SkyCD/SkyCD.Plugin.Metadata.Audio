@@ -19,9 +19,9 @@ public class AudioCoverArtPluginTests
         var descriptor = new AudioCoverArtPlugin().Descriptor;
 
         Assert.Equal(AudioSchema.Extensions, descriptor.Extensions);
-        Assert.Equal("skycd.audio.preview", descriptor.Schema.Id);
-        Assert.Equal(2, descriptor.Schema.Version);
-        Assert.Equal(KnownPropertyKeys.CoverImage, Assert.Single(descriptor.Schema.PropertyKeys));
+        Assert.Equal("skycd.audio.preview", descriptor.SchemaId);
+        Assert.Equal(2, descriptor.SchemaVersion);
+        Assert.Equal(KnownPropertyKeys.CoverImage, Assert.Single(descriptor.PropertyKeys));
     }
 
     [Fact]

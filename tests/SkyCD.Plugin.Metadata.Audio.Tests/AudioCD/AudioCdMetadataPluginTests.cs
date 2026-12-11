@@ -23,7 +23,7 @@ public sealed class AudioCdMetadataPluginTests
         var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata());
 
         Assert.NotNull(capture);
-        Assert.Equal("skycd.audio-cd.disc", capture.Schema.Id);
+        Assert.Equal("skycd.audio-cd.disc", capture.SchemaId);
         Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
         Assert.Equal("Test Artist", Text(capture.Properties, KnownPropertyKeys.Artist));
         Assert.Equal("Test Artist", Text(capture.Properties, KnownPropertyKeys.AlbumArtist));
@@ -192,11 +192,11 @@ public sealed class AudioCdMetadataPluginTests
         var properties = new Dictionary<string, object>();
         var result = await plugin.GatherAsync(MetadataTarget.Text(root.Location ?? string.Empty), properties, input, token);
         return result.TargetCapture is { } capture
-            ? new CapturedDisc(capture.Schema, properties, capture.Parts)
+            ? new CapturedDisc(capture.SchemaId, properties, capture.Parts)
             : null;
     }
 
-    private sealed record CapturedDisc(MediaMetadataSchema Schema, IReadOnlyDictionary<string, object> Properties, IReadOnlyList<MediaTargetPart>? Parts);
+    private sealed record CapturedDisc(string SchemaId, IReadOnlyDictionary<string, object> Properties, IReadOnlyList<MediaTargetPart>? Parts);
 
     private static object? Find(IReadOnlyDictionary<string, object> values, string key) =>
         values.GetValueOrDefault(key);

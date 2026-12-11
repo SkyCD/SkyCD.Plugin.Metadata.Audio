@@ -29,7 +29,7 @@ public static class AudioCdSchema
     /// <summary>Which online source supplied the disc details, for example <c>musicbrainz</c> or <c>gnudb</c>.</summary>
     public const string Source = "Source";
 
-    public static MediaMetadataSchema Disc { get; } = new(DiscSchemaId, DiscSchemaVersion,
+    public static MediaTargetCapture Capture { get; } = new(DiscSchemaId, DiscSchemaVersion,
     [
         KnownPropertyKeys.Album,
         KnownPropertyKeys.Artist,
@@ -43,20 +43,24 @@ public static class AudioCdSchema
         CddbDiscId,
         Source,
         KnownPropertyKeys.CoverImage
-    ]);
-
-    public static MediaMetadataSchema Track { get; } = new(TrackSchemaId, TrackSchemaVersion,
-    [
-        KnownPropertyKeys.Title,
-        KnownPropertyKeys.Artist,
-        KnownPropertyKeys.Album,
-        KnownPropertyKeys.TrackNumber,
-        KnownPropertyKeys.Duration,
-        KnownPropertyKeys.CoverImage
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    ])
     {
-        [KnownPropertyKeys.Duration] = "s"
-    });
+        PartSchemaId = TrackSchemaId,
+        PartSchemaVersion = TrackSchemaVersion,
+        PartPropertyKeys =
+        [
+            KnownPropertyKeys.Title,
+            KnownPropertyKeys.Artist,
+            KnownPropertyKeys.Album,
+            KnownPropertyKeys.TrackNumber,
+            KnownPropertyKeys.Duration,
+            KnownPropertyKeys.CoverImage
+        ],
+        PartUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [KnownPropertyKeys.Duration] = "s"
+        }
+    };
 
     /// <summary>The extension Windows uses for the virtual track entries of a mounted audio CD.</summary>
     public static readonly IReadOnlyList<string> TrackExtensions = [".cda"];
