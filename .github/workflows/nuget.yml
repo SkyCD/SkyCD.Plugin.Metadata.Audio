@@ -21,6 +21,7 @@ jobs:
   release:
     uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@main
     with:
+      skycd-ref: main
       native-package-check: paths
       publish: true
       version: ${{ inputs.version || '' }}
