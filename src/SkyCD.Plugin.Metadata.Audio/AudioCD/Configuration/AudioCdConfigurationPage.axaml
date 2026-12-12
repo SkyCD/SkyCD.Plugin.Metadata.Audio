@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:input="using:SkyCD.UI.Controls.Inputs"
         x:Class="SkyCD.Plugin.Metadata.Audio.AudioCD.Configuration.AudioCdConfigurationPage">
     <Grid Margin="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
         <TextBlock Text="Online sources" FontWeight="SemiBold" />
@@ -15,7 +16,7 @@
             <CheckBox x:Name="DiscCoversCheckBox" Content="Download the cover image" />
             <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
                 <TextBlock Text="Cover size (px):" VerticalAlignment="Center" />
-                <NumericUpDown x:Name="DiscCoverSizeInput" Minimum="32" Maximum="2048" Increment="1" Width="140" />
+                <input:SkyNumericUpDown x:Name="DiscCoverSizeInput" Minimum="32" Maximum="2048" Increment="1" Width="140" />
             </StackPanel>
         </StackPanel>
 
@@ -25,14 +26,14 @@
             <CheckBox x:Name="TrackCoversCheckBox" Content="Download the cover image" />
             <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
                 <TextBlock Text="Cover size (px):" VerticalAlignment="Center" />
-                <NumericUpDown x:Name="TrackCoverSizeInput" Minimum="32" Maximum="2048" Increment="1" Width="140" />
+                <input:SkyNumericUpDown x:Name="TrackCoverSizeInput" Minimum="32" Maximum="2048" Increment="1" Width="140" />
             </StackPanel>
         </StackPanel>
 
         <TextBlock Grid.Row="6" Text="Network" FontWeight="SemiBold" />
         <StackPanel Grid.Row="7" Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
             <TextBlock Text="Request timeout (seconds):" VerticalAlignment="Center" />
-            <NumericUpDown x:Name="RequestTimeoutInput" Minimum="1" Maximum="30" Increment="1" Width="140" />
+            <input:SkyNumericUpDown x:Name="RequestTimeoutInput" Minimum="1" Maximum="30" Increment="1" Width="140" />
         </StackPanel>
 
         <TextBlock Grid.Row="8"
