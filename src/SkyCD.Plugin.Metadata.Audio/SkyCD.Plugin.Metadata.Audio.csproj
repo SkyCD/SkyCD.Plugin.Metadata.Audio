@@ -13,12 +13,8 @@
         <!-- MIT: decoding and down-scaling Cover Art Archive images to the configured disc/track cover size. -->
         <PackageReference Include="SkyCD.Plugin.Imaging" Version="0.1.0"/>
         <PackageReference Include="SkiaSharp" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4"/>
         <!-- MIT: the optional settings window, matching the host's own UI stack. -->
         <PackageReference Include="Avalonia" Version="12.1.6"/>
-        <PackageReference Include="Avalonia.Desktop" Version="12.1.6"/>
     </ItemGroup>
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
