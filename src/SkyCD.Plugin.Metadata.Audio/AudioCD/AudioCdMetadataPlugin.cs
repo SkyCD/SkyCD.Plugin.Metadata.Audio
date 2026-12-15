@@ -22,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// capability is discovered from assembly metadata, keeps the host responsive by bounding every request, and
 /// answers null for offline mode, unreadable drives and unmatched discs.
 /// </summary>
-public sealed class AudioCdMetadataPlugin : IScannedMediaMetadataGatherer
+public sealed class AudioCdMetadataPlugin : IMetadataGatherer
 {
     private const string TrackExtension = ".cda";
 
@@ -31,9 +31,8 @@ public sealed class AudioCdMetadataPlugin : IScannedMediaMetadataGatherer
     public IReadOnlyList<string> SupportedExtensions => AudioCdSchema.TrackExtensions;
 
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.MediaRoot is { ScannedChildNames: { } names } root &&
-        (root.Kind == MediaTargetKind.OpticalDisc ||
-         (root.Kind is MediaTargetKind.Folder or MediaTargetKind.Volume && names.Any(IsTrackFile)));
+        input.IndexQueue is not null &&
+        input.MediaRoot is { Kind: MediaTargetKind.OpticalDisc or MediaTargetKind.Folder or MediaTargetKind.Volume };
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -45,18 +44,45 @@ public sealed class AudioCdMetadataPlugin : IScannedMediaMetadataGatherer
         if (input.IndexQueue is not { } queue || !IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
-        var capture = await CaptureAsync(input.MediaRoot!, properties, input.Progress, cancellationToken)
+        var root = input.MediaRoot!;
+        var names = ReadTrackNames(root.Location, cancellationToken);
+        if (root.Kind != MediaTargetKind.OpticalDisc && names.Length == 0)
+            return MetadataGatheringResult.Skip(SourceId);
+
+        var capture = await CaptureAsync(root, properties, input.Progress, cancellationToken)
             .ConfigureAwait(false);
         if (capture is null) return MetadataGatheringResult.Skip(SourceId);
 
-        var namesByTrack = input.MediaRoot!.ScannedChildNames!
-            .ToLookup(ReadTrackNumber);
-        var matchedTracks = capture.SelectMany(track =>
-                namesByTrack[ReadTrackNumber(track.Name)].Select(name => track with { Name = name }))
-            .ToArray();
-        if (matchedTracks.Length > 0)
-            queue.Enqueue(new IndexWorkItemSet(matchedTracks));
+        var namesByTrack = names.ToLookup(ReadTrackNumber);
+        var tracks = capture.SelectMany(track =>
+        {
+            var matches = namesByTrack[ReadTrackNumber(track.Name)];
+            return matches.Select(name => track with { Name = name }).DefaultIfEmpty(track);
+        }).ToArray();
+        queue.Enqueue(new IndexWorkItemSet(tracks));
         return MetadataGatheringResult.Success(SourceId);
+    }
+
+    private static string[] ReadTrackNames(string? location, CancellationToken cancellationToken)
+    {
+        if (location is null || !Path.IsPathFullyQualified(location) || !Directory.Exists(location)) return [];
+
+        var names = new List<string>();
+        try
+        {
+            var options = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = 0 };
+            foreach (var path in Directory.EnumerateFiles(location, "*" + TrackExtension, options))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                names.Add(Path.GetFileName(path));
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Device-only or no longer reachable; the TOC can still identify an optical root.
+        }
+
+        return names.ToArray();
     }
 
     private static bool IsTrackFile(string name) =>

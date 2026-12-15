@@ -44,26 +44,36 @@ public sealed class AudioCdMetadataPluginTests
     [Fact]
     public async Task ScannedFolder_MatchesTracksByNumberAndKeepsCatalogNames()
     {
-        var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata(),
-            root: new MediaTarget(MediaTargetKind.Folder, "E:\\")
-            {
-                ScannedChildNames = ["Audio Track 1.CDA", "Track03.cda", "Track99.cda", "Track02.mp3"]
-            });
+        var directory = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, $"disc-{Guid.NewGuid():N}"));
+        try
+        {
+            foreach (var name in new[] { "Audio Track 1.CDA", "Track03.cda", "Track99.cda", "Track02.mp3" })
+                File.WriteAllText(Path.Combine(directory.FullName, name), string.Empty);
 
-        Assert.NotNull(capture);
-        Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
-        Assert.Equal(["Audio Track 1.CDA", "Track03.cda"], capture.Parts.Select(track => track.Name));
+            var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata(),
+                root: new MediaTarget(MediaTargetKind.Folder, directory.FullName));
+
+            Assert.NotNull(capture);
+            Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
+            Assert.Equal("Audio Track 1.CDA", capture.Parts[0].Name);
+            Assert.Equal("Track03.cda", capture.Parts[2].Name);
+            Assert.DoesNotContain(capture.Parts, track => track.Name is "Track99.cda" or "Track02.mp3");
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
     }
 
     [Fact]
     public async Task OpticalRootWithoutScannedFiles_StillProducesDiscMetadata()
     {
         var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata(),
-            root: ScannedDisc() with { ScannedChildNames = [] });
+            root: ScannedDisc());
 
         Assert.NotNull(capture);
         Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
-        Assert.Empty(capture.Parts);
+        Assert.Equal(6, capture.Parts.Count);
     }
 
     [Fact]
@@ -209,10 +219,7 @@ public sealed class AudioCdMetadataPluginTests
             (root ?? ScannedDisc()) with { Settings = settings.ToSettings() }, CancellationToken.None);
     }
 
-    private static MediaTarget ScannedDisc() => new(MediaTargetKind.OpticalDisc, "E:\\")
-    {
-        ScannedChildNames = Enumerable.Range(1, 6).Select(number => FormattableString.Invariant($"Track{number:00}.cda")).ToArray()
-    };
+    private static MediaTarget ScannedDisc() => new(MediaTargetKind.OpticalDisc, Path.GetFullPath("fixture-device"));
 
     private static AudioCdMetadataPlugin CreatePlugin(FakeDiscTocReader reader,
         Func<AudioCdSettings, AudioCdMetadataResolver> factory) => new(reader, factory);
