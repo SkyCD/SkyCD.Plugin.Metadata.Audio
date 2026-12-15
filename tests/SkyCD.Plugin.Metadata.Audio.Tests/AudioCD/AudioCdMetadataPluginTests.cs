@@ -42,6 +42,31 @@ public sealed class AudioCdMetadataPluginTests
     }
 
     [Fact]
+    public async Task ScannedFolder_MatchesTracksByNumberAndKeepsCatalogNames()
+    {
+        var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata(),
+            root: new MediaTarget(MediaTargetKind.Folder, "E:\\")
+            {
+                ScannedChildNames = ["Audio Track 1.CDA", "Track03.cda", "Track99.cda", "Track02.mp3"]
+            });
+
+        Assert.NotNull(capture);
+        Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
+        Assert.Equal(["Audio Track 1.CDA", "Track03.cda"], capture.Parts.Select(track => track.Name));
+    }
+
+    [Fact]
+    public async Task OpticalRootWithoutScannedFiles_StillProducesDiscMetadata()
+    {
+        var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata(),
+            root: ScannedDisc() with { ScannedChildNames = [] });
+
+        Assert.NotNull(capture);
+        Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
+        Assert.Empty(capture.Parts);
+    }
+
+    [Fact]
     public async Task DiscAndTrackArtistTags_AreGatedIndependently()
     {
         var withoutDiscArtist = await CaptureAsync(
@@ -138,7 +163,7 @@ public sealed class AudioCdMetadataPluginTests
                 new FakeCoverArtLookup(), new AudioCdCoverRenderer()));
 
         var capture = await GatherAsync(plugin,
-            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\"), CancellationToken.None);
+            ScannedDisc(), CancellationToken.None);
 
         Assert.Null(capture);
     }
@@ -158,7 +183,7 @@ public sealed class AudioCdMetadataPluginTests
                 new AudioCdCoverRenderer()));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(plugin,
-            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\"), cancelled.Token));
+            ScannedDisc(), cancelled.Token));
     }
 
     [Fact]
@@ -172,7 +197,7 @@ public sealed class AudioCdMetadataPluginTests
 
     private static async Task<CapturedDisc?> CaptureAsync(AudioCdSettings settings, DiscMetadata? mb = null,
         DiscMetadata? gnu = null, DiscMetadata? metadata = null, FakeMusicBrainzLookup? musicBrainz = null,
-        FakeGnuDbLookup? gnuDb = null, FakeCoverArtLookup? cover = null)
+        FakeGnuDbLookup? gnuDb = null, FakeCoverArtLookup? cover = null, MediaTarget? root = null)
     {
         var musicBrainzLookup = musicBrainz ?? new FakeMusicBrainzLookup(mb ?? metadata);
         var gnudbLookup = gnuDb ?? new FakeGnuDbLookup(gnu ?? metadata);
@@ -181,8 +206,13 @@ public sealed class AudioCdMetadataPluginTests
                 cover ?? new FakeCoverArtLookup(AudioCdFixtures.CoverPng(300)), new AudioCdCoverRenderer()));
 
         return await GatherAsync(plugin,
-            new MediaTarget(MediaTargetKind.OpticalDisc, "E:\\", Settings: settings.ToSettings()), CancellationToken.None);
+            (root ?? ScannedDisc()) with { Settings = settings.ToSettings() }, CancellationToken.None);
     }
+
+    private static MediaTarget ScannedDisc() => new(MediaTargetKind.OpticalDisc, "E:\\")
+    {
+        ScannedChildNames = Enumerable.Range(1, 6).Select(number => FormattableString.Invariant($"Track{number:00}.cda")).ToArray()
+    };
 
     private static AudioCdMetadataPlugin CreatePlugin(FakeDiscTocReader reader,
         Func<AudioCdSettings, AudioCdMetadataResolver> factory) => new(reader, factory);

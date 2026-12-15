@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -19,14 +22,18 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// capability is discovered from assembly metadata, keeps the host responsive by bounding every request, and
 /// answers null for offline mode, unreadable drives and unmatched discs.
 /// </summary>
-public sealed class AudioCdMetadataPlugin : IMetadataGatherer
+public sealed class AudioCdMetadataPlugin : IScannedMediaMetadataGatherer
 {
+    private const string TrackExtension = ".cda";
+
     public string SourceId => "SkyCD.Plugin.Metadata.Audio";
     public string DisplayName => "Audio Cd Metadata";
     public IReadOnlyList<string> SupportedExtensions => AudioCdSchema.TrackExtensions;
 
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.MediaRoot?.Kind == MediaTargetKind.OpticalDisc;
+        input.MediaRoot is { ScannedChildNames: { } names } root &&
+        (root.Kind == MediaTargetKind.OpticalDisc ||
+         (root.Kind is MediaTargetKind.Folder or MediaTargetKind.Volume && names.Any(IsTrackFile)));
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -42,8 +49,31 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
             .ConfigureAwait(false);
         if (capture is null) return MetadataGatheringResult.Skip(SourceId);
 
-        queue.Enqueue(new IndexWorkItemSet(capture));
+        var namesByTrack = input.MediaRoot!.ScannedChildNames!
+            .ToLookup(ReadTrackNumber);
+        var matchedTracks = capture.SelectMany(track =>
+                namesByTrack[ReadTrackNumber(track.Name)].Select(name => track with { Name = name }))
+            .ToArray();
+        if (matchedTracks.Length > 0)
+            queue.Enqueue(new IndexWorkItemSet(matchedTracks));
         return MetadataGatheringResult.Success(SourceId);
+    }
+
+    private static bool IsTrackFile(string name) =>
+        string.Equals(Path.GetExtension(name), TrackExtension, StringComparison.OrdinalIgnoreCase);
+
+    private static int ReadTrackNumber(string name)
+    {
+        if (!IsTrackFile(name))
+            return 0;
+
+        var end = name.Length - TrackExtension.Length;
+        var start = end;
+        while (start > 0 && char.IsAsciiDigit(name[start - 1]))
+            start--;
+
+        return int.TryParse(name.AsSpan(start, end - start), NumberStyles.None,
+            CultureInfo.InvariantCulture, out var number) ? number : 0;
     }
 
     private readonly IDiscTocReader tocReader;
