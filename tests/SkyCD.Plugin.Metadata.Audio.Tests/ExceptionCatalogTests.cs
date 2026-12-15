@@ -13,7 +13,7 @@ public sealed class ExceptionCatalogTests
     public void RegistersAllTypedAudioDecodeFailures(string culture)
     {
         Assert.Single(typeof(AudioMetadataPlugin).GetConstructors());
-        var registry = new RecordingTranslationRegistry();
+        var registry = new RecordingTranslationService();
         _ = new AudioMetadataPlugin(registry);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);

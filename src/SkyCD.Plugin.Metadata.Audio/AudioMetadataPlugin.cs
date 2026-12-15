@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Properties;
 using System;
@@ -31,7 +32,7 @@ public sealed class AudioMetadataPlugin : IMetadataGatherer
 
     private readonly AudioPluginOptions options;
 
-    public AudioMetadataPlugin(ITranslationRegistry registry, AudioPluginOptions? options = null)
+    public AudioMetadataPlugin(ITranslationService registry, AudioPluginOptions? options = null)
     {
         this.options = options ?? AudioPluginOptions.Default;
         ArgumentNullException.ThrowIfNull(registry);

@@ -1,5 +1,5 @@
-using System.Reflection;
-using SkyCD.Testing;
+using SkyCD.SDK.Attributes;
+using SkyCD.SDK.Capabilities.Media;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.Audio.Tests;
@@ -9,8 +9,9 @@ public sealed class PluginAssemblyTests
     [Fact]
     public void AssemblyExposesPluginCapabilities()
     {
-        var metadata = PluginAssemblyMetadata.Inspect(Assembly.Load("SkyCD.Plugin.Metadata.Audio"));
-
-        Assert.NotEmpty(metadata.CapabilityTypes);
+        var capability = typeof(AudioMetadataPlugin);
+        Assert.True(typeof(IMetadataGatherer).IsAssignableFrom(capability));
+        Assert.Contains(capability.Assembly.GetCustomAttributesData(),
+            attribute => attribute.AttributeType == typeof(PluginIdAttribute));
     }
 }
