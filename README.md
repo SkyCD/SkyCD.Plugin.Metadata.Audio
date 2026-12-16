@@ -112,8 +112,6 @@ turning on **Work offline**, keeps the whole disc lookup local.
 
 ## License
 
-[MIT](LICENSE).
-
 The bundled `TagLibSharp.dll` dependency is licensed under LGPL-2.1-only. Its notice and license are in [third-party/TagLibSharp](third-party/TagLibSharp); `Ude.NetStandard`, a transitive TagLibSharp dependency, is MPL-1.1 and its notice is in [third-party/Ude.NetStandard](third-party/Ude.NetStandard).
 
 Additional formats use [ATL for .NET](https://github.com/Zeugma440/atldotnet), licensed under MIT.
