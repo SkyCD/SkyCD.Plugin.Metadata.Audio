@@ -48,8 +48,9 @@ Your music files are only ever read, never changed.
    count — plus a record per track named `Track 01.cda`, `Track 02.cda`, … with title, artist,
    album, track number and length.
 
-Nothing is contacted unless the plugin finds something to identify, and a disc that is not
-found is simply skipped; the scan continues.
+Reading tags and cover art is entirely local — no file ever leaves your machine. Only the
+audio CD lookup contacts MusicBrainz or GnuDb, and a disc that is not found is simply
+skipped, so the scan continues.
 
 ## Supported formats
 
