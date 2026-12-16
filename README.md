@@ -100,7 +100,7 @@ turning on **Work offline**, keeps the whole disc lookup local.
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Audio/issues).
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
-- Development setup: .NET 10 (see `global.json`). The plugin builds from the published
+- Development setup: the current .NET SDK (see `global.json`). The plugin builds from the published
   `SkyCD.SDK` and `SkyCD.UI.Components` packages, so no SkyCD checkout is needed; restore
   requires access to the [SkyCD GitHub Packages feed](https://github.com/SkyCD?tab=packages)
   configured in `NuGet.Config`. Pin versions live in `Directory.Build.props`
