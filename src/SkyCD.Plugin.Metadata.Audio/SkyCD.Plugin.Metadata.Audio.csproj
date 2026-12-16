@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
-        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.14]" PrivateAssets="all" />
+        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.16]" PrivateAssets="all" />
         <EmbeddedResource Include="Translations/*.yaml" />
         <PackageReference Include="SkyCD.Text.Encodings" Version="1.0.0" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
