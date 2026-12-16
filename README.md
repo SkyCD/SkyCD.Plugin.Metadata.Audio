@@ -7,7 +7,7 @@
 # Audio Tags, Cover Art and Audio CDs
 
 When SkyCD scans your music, this plugin reads the information already written inside each
-audio file — title, artist, album, track number, year, genre — along with the technical
+audio file (title, artist, album, track number, year, genre) along with the technical
 details such as format, bitrate, length and sample rate, and it brings out any album cover
 embedded in the file. If you catalog an audio CD, it works out which disc and which tracks
 you have by looking them up online, so the album and track details are filled in for you.
@@ -39,16 +39,16 @@ Your music files are only ever read, never changed.
    tags, plus **Duration**, **Bitrate**, **Sample rate**, **Channels** and **Bit depth** from
    the audio stream. An MP3 of *So What* comes out as *So What* by *Miles Davis*, album
    *Kind of Blue*, track 1, about 9:22 long, 192 kbit/s, 44.1 kHz stereo.
-3. Files that carry a picture — a FLAC with embedded cover art, an `.m4a` with artwork — show
+3. Files that carry a picture (a FLAC with embedded cover art, an `.m4a` with artwork) show
    that album cover as a thumbnail in the catalog. Embedded art larger than 4 MiB is still
    reported as present but is not attached.
 4. To catalogue an audio CD, insert it and add the disc (or the drive) as a catalog root. The
    plugin reads the disc's table of contents, looks the disc up on MusicBrainz and then GnuDb,
-   and adds one record for the disc — album, artist, year, genre, country, label and track
-   count — plus a record per track named `Track 01.cda`, `Track 02.cda`, … with title, artist,
+   and adds one record for the disc (album, artist, year, genre, country, label and track
+   count) plus a record per track named `Track 01.cda`, `Track 02.cda`, … with title, artist,
    album, track number and length.
 
-Reading tags and cover art is entirely local — no file ever leaves your machine. Only the
+Reading tags and cover art is entirely local: no file ever leaves your machine. Only the
 audio CD lookup contacts MusicBrainz or GnuDb, and a disc that is not found is simply
 skipped, so the scan continues.
 
@@ -86,11 +86,11 @@ The plugin adds one page, **Options → Metadata → Audio CD**:
 | Work offline (never contact the sources) | Stops all lookups; a disc is left unidentified. | off |
 | Write the artist name as a tag (disc record) | Adds the artist and album artist to the disc record. | on |
 | Download the cover image (disc record) | Stores the album cover on the disc record. | on |
-| Cover size (px) (disc record) | Longest edge of the disc cover, 32–2048. | 250 |
+| Cover size (px) (disc record) | Longest edge of the disc cover, 32-2048. | 250 |
 | Write the artist name as a tag (track record) | Adds the artist to each track record. | on |
 | Download the cover image (track record) | Stores the cover on each track record. | on |
-| Cover size (px) (track record) | Longest edge of the track cover, 32–2048. | 250 |
-| Request timeout (seconds) | How long to wait for each online request, 1–30. | 8 |
+| Cover size (px) (track record) | Longest edge of the track cover, 32-2048. | 250 |
+| Request timeout (seconds) | How long to wait for each online request, 1-30. | 8 |
 
 MusicBrainz allows one request per second and GnuDb is a free community database, so missing
 artwork and unmatched discs are skipped instead of retried. Turning off both sources, or
