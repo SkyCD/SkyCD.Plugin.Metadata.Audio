@@ -42,6 +42,6 @@
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
     </ItemGroup>
     <ItemGroup>
-        <None Include="../../third-party/**/*.txt" Pack="true" PackagePath="third-party/" />
+        <None Include="../../third-party-licenses/**" Pack="true" PackagePath="third-party-licenses/" />
     </ItemGroup>
 </Project>
