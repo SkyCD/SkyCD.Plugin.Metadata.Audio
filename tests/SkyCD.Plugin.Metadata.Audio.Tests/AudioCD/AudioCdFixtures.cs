@@ -9,7 +9,7 @@ using SkyCD.Plugin.Metadata.Audio.AudioCD;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Parsing;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Audio.Tests.AudioCD;
 
@@ -172,7 +172,7 @@ internal sealed class FakeCoverArtLookup : ICoverArtLookup
 }
 
 /// <summary>An HTTP handler driven by a delegate, so each test states exactly what the source returns.</summary>
-internal sealed class StubHttpClient : IHttpClient
+internal sealed class StubHttpClient : IHttpClientService
 {
     private readonly Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler;
 

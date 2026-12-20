@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 
@@ -20,10 +20,10 @@ public sealed class GnudbClient : IGnuDbLookup
 
     private const string Hello = "hello=skycd+localhost+SkyCD+1.0.0&proto=6";
 
-    private readonly IHttpClient http;
+    private readonly IHttpClientService http;
     private readonly TimeSpan requestTimeout;
 
-    public GnudbClient(IHttpClient http, TimeSpan requestTimeout)
+    public GnudbClient(IHttpClientService http, TimeSpan requestTimeout)
     {
         this.http = http;
         this.requestTimeout = requestTimeout;
