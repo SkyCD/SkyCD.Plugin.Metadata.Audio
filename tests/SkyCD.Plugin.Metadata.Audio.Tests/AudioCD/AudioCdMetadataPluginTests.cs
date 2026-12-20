@@ -231,7 +231,7 @@ public sealed class AudioCdMetadataPluginTests
         var queue = new TrackQueue();
         using var input = new MetadataGatheringInput { Path = root.Path, IndexQueue = queue };
         var properties = new Dictionary<string, object>();
-        var result = await plugin.GatherAsync(MetadataTarget.Text(root.Path ?? string.Empty), properties, input, token);
+        var result = await plugin.GatherAsync(input, properties, token);
         return result.Skipped ? null : new CapturedDisc(plugin.SourceId, properties, queue.Items);
     }
 
