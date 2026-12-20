@@ -2,7 +2,8 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Configuration;
-using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.TestSupport;
+using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.Audio.Ui.Tests;
@@ -12,17 +13,18 @@ public sealed class ConfigurationViewTests
     [AvaloniaFact]
     public async Task AcceptReturnsTheEditedSetting()
     {
-        var capability = new AudioCdConfigurationPlugin();
-        using var page = await capability.CreatePageAsync(new PluginConfigurationRequest
-        {
-            ConfigurationId = Assert.Single(capability.Configurations).ConfigurationId
-        }, TestContext.Current.CancellationToken);
+        var database = new InMemoryPluginSettingsStorage();
+        var storage = database.GetSettingsCollection<AudioCdSettingsRecord, string>();
+        var capability = new AudioCdConfigurationPlugin(database);
+        using var page = await Assert.Single(capability.ConfigurationPages).Value.CreatePageAsync(TestContext.Current.CancellationToken);
 
         var view = Assert.IsAssignableFrom<UserControl>(page.Content);
         view.FindControl<CheckBox>("OfflineCheckBox")!.IsChecked = true;
-        var result = await page.AcceptAsync(TestContext.Current.CancellationToken);
+        Assert.True(page.IsChanged);
+        Assert.True(await page.ValidateAsync(TestContext.Current.CancellationToken));
+        await page.CommitAsync(TestContext.Current.CancellationToken);
+        Assert.False(page.IsChanged);
 
-        Assert.True(result.Success, result.Error);
-        Assert.True(bool.Parse(result.Settings["offline"]!));
+        Assert.True(storage.Get().Offline);
     }
 }
