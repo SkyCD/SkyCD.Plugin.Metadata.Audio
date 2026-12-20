@@ -2,7 +2,7 @@ using System;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 using SkyCD.Text.Encodings;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
@@ -14,11 +14,11 @@ internal static class AudioCdHttp
 
     public const int MaxBodyBytes = 1024 * 1024;
 
-    public static Task<string?> GetStringAsync(IHttpClient http, string url, TimeSpan timeout,
+    public static Task<string?> GetStringAsync(IHttpClientService http, string url, TimeSpan timeout,
         CancellationToken cancellationToken, TimeSpan minimumInterval) =>
         GetAsync(http, url, timeout, cancellationToken, ReadBoundedStringAsync, minimumInterval);
 
-    public static async Task<T?> GetAsync<T>(IHttpClient http, string url, TimeSpan timeout,
+    public static async Task<T?> GetAsync<T>(IHttpClientService http, string url, TimeSpan timeout,
         CancellationToken cancellationToken, Func<HttpResponseMessage, CancellationToken, Task<T?>> readResponse,
         TimeSpan minimumInterval = default) where T : class
     {

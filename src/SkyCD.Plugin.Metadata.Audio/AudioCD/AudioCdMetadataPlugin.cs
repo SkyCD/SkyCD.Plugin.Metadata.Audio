@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Capabilities.Indexing;
-using SkyCD.SDK.Capabilities.Networking;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Services;
@@ -110,7 +109,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     private readonly ILogger? logger;
     private readonly IPluginSettingsCollection<AudioCdSettingsRecord, string>? storedSettings;
 
-    public AudioCdMetadataPlugin(IHttpClient http, ILogger? logger = null, IPluginDatabaseService? database = null)
+    public AudioCdMetadataPlugin(IHttpClientService http, ILogger? logger = null, IPluginDatabaseService? database = null)
         : this(new PlatformDiscTocReader(), settings => CreateResolver(settings, http))
     {
         this.logger = logger;
@@ -173,7 +172,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
         return capture;
     }
 
-    private static AudioCdMetadataResolver CreateResolver(AudioCdSettings settings, IHttpClient http)
+    private static AudioCdMetadataResolver CreateResolver(AudioCdSettings settings, IHttpClientService http)
     {
         var timeout = TimeSpan.FromSeconds(settings.RequestTimeoutSeconds);
         return new AudioCdMetadataResolver(

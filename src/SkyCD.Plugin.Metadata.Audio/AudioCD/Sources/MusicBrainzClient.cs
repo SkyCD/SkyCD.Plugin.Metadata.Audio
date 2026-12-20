@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 
@@ -18,10 +18,10 @@ public sealed class MusicBrainzClient : IMusicBrainzLookup
 {
     public const string BaseUrl = "https://musicbrainz.org/ws/2/discid/";
 
-    private readonly IHttpClient http;
+    private readonly IHttpClientService http;
     private readonly TimeSpan requestTimeout;
 
-    public MusicBrainzClient(IHttpClient http, TimeSpan requestTimeout)
+    public MusicBrainzClient(IHttpClientService http, TimeSpan requestTimeout)
     {
         this.http = http;
         this.requestTimeout = requestTimeout;

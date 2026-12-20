@@ -2,7 +2,7 @@ using System;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 
@@ -14,10 +14,10 @@ public sealed class CoverArtArchiveClient : ICoverArtLookup
 {
     public const string BaseUrl = "https://coverartarchive.org/release/";
 
-    private readonly IHttpClient http;
+    private readonly IHttpClientService http;
     private readonly TimeSpan requestTimeout;
 
-    public CoverArtArchiveClient(IHttpClient http, TimeSpan requestTimeout)
+    public CoverArtArchiveClient(IHttpClientService http, TimeSpan requestTimeout)
     {
         this.http = http;
         this.requestTimeout = requestTimeout;

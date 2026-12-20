@@ -20,9 +20,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.103, 3.0.0-alpha.103]",
-        "resolved": "3.0.0-alpha.103",
-        "contentHash": "/CgnEYqEWIyIZfY58a8ch7yAvrl2f6Cifk1RJoNFDYOvc35JF3OiHpyegQaZMwdsMocSl2cvVyx7APlB8WtsFA=="
+        "requested": "[3.0.0-alpha.111, 3.0.0-alpha.111]",
+        "resolved": "3.0.0-alpha.111",
+        "contentHash": "AbMYlLYJanDqq39VOtxV0NzSIUMEpIKmL69NsZZNdrKCNkGMAYv7rGZ3mU8sXjsjfp6A4LftpotZm1GX9is5Sw=="
       },
       "SkyCD.Testing": {
         "type": "Direct",
@@ -203,7 +203,7 @@
           "Avalonia": "[12.1.6, )",
           "SkiaSharp": "[3.119.4, )",
           "SkyCD.Media.Imaging": "[0.1.0, )",
-          "SkyCD.SDK": "[3.0.0-alpha.103, 3.0.0-alpha.103]",
+          "SkyCD.SDK": "[3.0.0-alpha.111, 3.0.0-alpha.111]",
           "SkyCD.Text.Encodings": "[1.0.0, )",
           "TagLibSharp": "[2.3.0, )",
           "z440.atl.core": "[7.20.1, )"
