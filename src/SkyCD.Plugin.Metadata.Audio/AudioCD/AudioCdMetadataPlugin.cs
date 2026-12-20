@@ -9,6 +9,8 @@ using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Capabilities.Networking;
 using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Services;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
@@ -106,11 +108,13 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     private readonly Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory;
 
     private readonly ILogger? logger;
+    private readonly IPluginSettingsCollection<AudioCdSettingsRecord, string>? storedSettings;
 
-    public AudioCdMetadataPlugin(IHttpClient http, ILogger? logger = null)
+    public AudioCdMetadataPlugin(IHttpClient http, ILogger? logger = null, IPluginDatabaseService? database = null)
         : this(new PlatformDiscTocReader(), settings => CreateResolver(settings, http))
     {
         this.logger = logger;
+        storedSettings = database?.GetSettingsCollection<AudioCdSettingsRecord, string>();
     }
 
     public AudioCdMetadataPlugin(IDiscTocReader tocReader,
@@ -123,7 +127,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     private async Task<IReadOnlyList<IndexWorkItem>?> CaptureAsync(MediaTarget request, IDictionary<string, object> properties,
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
     {
-        var settings = AudioCdSettings.Parse(request.Settings);
+        var settings = AudioCdSettings.Parse(storedSettings?.Get().ToDictionary() ?? request.Settings);
         if (string.IsNullOrWhiteSpace(request.Location))
         {
             return null;
