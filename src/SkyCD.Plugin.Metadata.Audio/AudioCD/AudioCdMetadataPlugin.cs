@@ -32,8 +32,8 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     public IReadOnlyList<string> SupportedExtensions => AudioCdSchema.TrackExtensions;
 
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.IndexQueue is not null &&
-        input.MediaRoot is { Kind: MediaTargetKind.OpticalDisc or MediaTargetKind.Folder or MediaTargetKind.Volume };
+        input.IndexQueue is not null && input.IndexSource is null && input.FileName is null &&
+        input.Path is { } path && Path.IsPathFullyQualified(path);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -45,12 +45,9 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
         if (input.IndexQueue is not { } queue || !IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
-        var root = input.MediaRoot!;
-        var names = ReadTrackNames(root.Location, cancellationToken);
-        if (root.Kind != MediaTargetKind.OpticalDisc && names.Length == 0)
-            return MetadataGatheringResult.Skip(SourceId);
+        var names = ReadTrackNames(input.Path, cancellationToken);
 
-        var capture = await CaptureAsync(root, properties, input.Progress, cancellationToken)
+        var capture = await CaptureAsync(input, properties, input.Progress, cancellationToken)
             .ConfigureAwait(false);
         if (capture is null) return MetadataGatheringResult.Skip(SourceId);
 
@@ -107,27 +104,28 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
     private readonly Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory;
 
     private readonly ILogger? logger;
-    private readonly IPluginSettingsCollection<AudioCdSettingsRecord, string>? storedSettings;
+    private readonly Func<AudioCdSettings> readSettings;
 
     public AudioCdMetadataPlugin(IHttpClientService http, ILogger? logger = null, IPluginDatabaseService? database = null)
-        : this(new PlatformDiscTocReader(), settings => CreateResolver(settings, http))
+        : this(new PlatformDiscTocReader(), settings => CreateResolver(settings, http),
+            () => AudioCdSettings.Parse(database?.GetSettingsCollection<AudioCdSettingsRecord, string>().Get().ToDictionary()))
     {
         this.logger = logger;
-        storedSettings = database?.GetSettingsCollection<AudioCdSettingsRecord, string>();
     }
 
     public AudioCdMetadataPlugin(IDiscTocReader tocReader,
-        Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory)
+        Func<AudioCdSettings, AudioCdMetadataResolver> resolverFactory, Func<AudioCdSettings> readSettings)
     {
         this.tocReader = tocReader;
         this.resolverFactory = resolverFactory;
+        this.readSettings = readSettings;
     }
 
-    private async Task<IReadOnlyList<IndexWorkItem>?> CaptureAsync(MediaTarget request, IDictionary<string, object> properties,
+    private async Task<IReadOnlyList<IndexWorkItem>?> CaptureAsync(MetadataGatheringInput request, IDictionary<string, object> properties,
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
     {
-        var settings = AudioCdSettings.Parse(storedSettings?.Get().ToDictionary() ?? request.Settings);
-        if (string.IsNullOrWhiteSpace(request.Location))
+        var settings = readSettings();
+        if (string.IsNullOrWhiteSpace(request.Path))
         {
             return null;
         }
@@ -135,7 +133,7 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
         DiscToc? toc;
         try
         {
-            toc = tocReader.Read(request.Location, cancellationToken);
+            toc = tocReader.Read(request.Path, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException ||
                                            !cancellationToken.IsCancellationRequested)
