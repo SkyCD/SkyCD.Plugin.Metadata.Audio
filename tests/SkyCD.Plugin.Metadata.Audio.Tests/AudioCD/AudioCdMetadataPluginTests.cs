@@ -51,7 +51,7 @@ public sealed class AudioCdMetadataPluginTests
                 File.WriteAllText(Path.Combine(directory.FullName, name), string.Empty);
 
             var capture = await CaptureAsync(AudioCdSettings.Default, mb: AudioCdFixtures.MusicBrainzMetadata(),
-                root: new MediaTarget(MediaTargetKind.Folder, directory.FullName));
+                root: new MetadataGatheringInput { Path = directory.FullName });
 
             Assert.NotNull(capture);
             Assert.Equal("Test Album", Text(capture.Properties, KnownPropertyKeys.Album));
@@ -207,30 +207,31 @@ public sealed class AudioCdMetadataPluginTests
 
     private static async Task<CapturedDisc?> CaptureAsync(AudioCdSettings settings, DiscMetadata? mb = null,
         DiscMetadata? gnu = null, DiscMetadata? metadata = null, FakeMusicBrainzLookup? musicBrainz = null,
-        FakeGnuDbLookup? gnuDb = null, FakeCoverArtLookup? cover = null, MediaTarget? root = null)
+        FakeGnuDbLookup? gnuDb = null, FakeCoverArtLookup? cover = null, MetadataGatheringInput? root = null)
     {
         var musicBrainzLookup = musicBrainz ?? new FakeMusicBrainzLookup(mb ?? metadata);
         var gnudbLookup = gnuDb ?? new FakeGnuDbLookup(gnu ?? metadata);
         var plugin = CreatePlugin(new FakeDiscTocReader(AudioCdFixtures.ExampleToc()),
             _ => new AudioCdMetadataResolver(musicBrainzLookup, gnudbLookup,
-                cover ?? new FakeCoverArtLookup(AudioCdFixtures.CoverPng(300)), new AudioCdCoverRenderer()));
+                cover ?? new FakeCoverArtLookup(AudioCdFixtures.CoverPng(300)), new AudioCdCoverRenderer()), settings);
 
         return await GatherAsync(plugin,
-            (root ?? ScannedDisc()) with { Settings = settings.ToSettings() }, CancellationToken.None);
+            root ?? ScannedDisc(), CancellationToken.None);
     }
 
-    private static MediaTarget ScannedDisc() => new(MediaTargetKind.OpticalDisc, Path.GetFullPath("fixture-device"));
+    private static MetadataGatheringInput ScannedDisc() => new() { Path = Path.GetFullPath("fixture-device") };
 
     private static AudioCdMetadataPlugin CreatePlugin(FakeDiscTocReader reader,
-        Func<AudioCdSettings, AudioCdMetadataResolver> factory) => new(reader, factory);
+        Func<AudioCdSettings, AudioCdMetadataResolver> factory, AudioCdSettings? settings = null) =>
+        new(reader, factory, () => settings ?? AudioCdSettings.Default);
 
-    private static async Task<CapturedDisc?> GatherAsync(AudioCdMetadataPlugin plugin, MediaTarget root,
+    private static async Task<CapturedDisc?> GatherAsync(AudioCdMetadataPlugin plugin, MetadataGatheringInput root,
         CancellationToken token)
     {
         var queue = new TrackQueue();
-        using var input = new MetadataGatheringInput { MediaRoot = root, IndexQueue = queue };
+        using var input = new MetadataGatheringInput { Path = root.Path, IndexQueue = queue };
         var properties = new Dictionary<string, object>();
-        var result = await plugin.GatherAsync(MetadataTarget.Text(root.Location ?? string.Empty), properties, input, token);
+        var result = await plugin.GatherAsync(MetadataTarget.Text(root.Path ?? string.Empty), properties, input, token);
         return result.Skipped ? null : new CapturedDisc(plugin.SourceId, properties, queue.Items);
     }
 
