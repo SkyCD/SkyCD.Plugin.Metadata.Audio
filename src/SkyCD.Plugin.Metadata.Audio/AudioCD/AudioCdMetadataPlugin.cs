@@ -35,12 +35,8 @@ public sealed class AudioCdMetadataPlugin : IMetadataGatherer
         input.IndexQueue is not null && input.IndexSource is null && input.FileName is null &&
         input.Path is { } path && Path.IsPathFullyQualified(path);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         if (input.IndexQueue is not { } queue || !IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
