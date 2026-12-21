@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Capabilities.Indexing;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
@@ -90,9 +90,9 @@ public sealed class AudioCdMetadataResolver
             }
             catch (Exception exception) when (IsRecoverable(exception, cancellationToken))
             {
-                if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+                if (logger?.IsEnabled(LogLevel.Debug) == true)
                 {
-                    logger.Log(PluginLogLevel.Debug, $"Audio CD lookup via {source} failed ({exception.GetType().Name}).");
+                    logger.LogDebug("Audio CD lookup via {Source} failed ({ExceptionType}).", source, exception.GetType().Name);
                 }
             }
         }
@@ -118,9 +118,9 @@ public sealed class AudioCdMetadataResolver
         }
         catch (Exception exception) when (IsRecoverable(exception, cancellationToken))
         {
-            if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+            if (logger?.IsEnabled(LogLevel.Debug) == true)
             {
-                logger.Log(PluginLogLevel.Debug, $"Audio CD cover lookup failed ({exception.GetType().Name}).");
+                logger.LogDebug("Audio CD cover lookup failed ({ExceptionType}).", exception.GetType().Name);
             }
 
             return (null, null);

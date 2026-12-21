@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Capabilities.Indexing;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Services;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
