@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Collections;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 

@@ -1,11 +1,10 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Audio.Models;
 using SkyCD.Plugin.Metadata.Audio.Parsing;
 
@@ -19,7 +18,7 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// A field the source does not carry is omitted rather than published as an empty string or zero, which is
 /// what keeps "unknown" distinguishable from "none" in the catalog and in search.
 /// </remarks>
-public sealed class AudioMetadataPlugin : IMetadataGatherer
+public sealed class AudioMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => AudioSchema.MetadataSchemaId;
     public string DisplayName => "Audio Metadata";

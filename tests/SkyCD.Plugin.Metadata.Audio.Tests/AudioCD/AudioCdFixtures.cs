@@ -9,7 +9,7 @@ using SkyCD.Plugin.Metadata.Audio.AudioCD;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Parsing;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Networking;
 
 namespace SkyCD.Plugin.Metadata.Audio.Tests.AudioCD;
 

@@ -1,11 +1,12 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Indexing;
+
+using SkyCD.SDK.Scanning.Indexing;
 using Microsoft.Extensions.Logging;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
@@ -197,7 +198,7 @@ public sealed class AudioCdMetadataResolver
             tracks.Add(new IndexWorkItem(FormattableString.Invariant($"Track{number:00}.cda"), 0,
                 static _ => Task.FromResult<Stream>(new MemoryStream()))
             {
-                Properties = values
+                Properties = new PropertiesCollection(values.Select(pair => new KeyValuePair<string, object?>(pair.Key, pair.Value)))
             });
         }
 

@@ -1,9 +1,9 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Audio.Models;
 using SkyCD.Plugin.Metadata.Audio.Parsing;
 
@@ -19,7 +19,7 @@ namespace SkyCD.Plugin.Metadata.Audio;
 /// exists, so a host can say the cover was too large instead of implying there is none. Sources with no
 /// embedded picture produce an empty artifact list, which is the explicit "no cover art" state.
 /// </remarks>
-public sealed class AudioCoverArtPlugin : IMetadataGatherer
+public sealed class AudioCoverArtPlugin : IMetadataGathererCapability
 {
     public string SourceId => AudioSchema.PreviewSchemaId;
     public string DisplayName => "Audio Cover Art";

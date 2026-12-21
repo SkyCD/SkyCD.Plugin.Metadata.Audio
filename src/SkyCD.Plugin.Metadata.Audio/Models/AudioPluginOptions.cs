@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 
 namespace SkyCD.Plugin.Metadata.Audio.Models;

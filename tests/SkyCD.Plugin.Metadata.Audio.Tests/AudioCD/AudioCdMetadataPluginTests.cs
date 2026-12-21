@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,8 +6,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Indexing;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Scanning.Indexing;
 using SkyCD.Plugin.Metadata.Audio.AudioCD;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using Xunit;
@@ -244,17 +244,17 @@ public sealed class AudioCdMetadataPluginTests
         public void Enqueue(IndexWorkItemSet items) => Items.AddRange(items.Items);
     }
 
-    private static object? Find(IReadOnlyDictionary<string, object> values, string key) =>
+    private static object? Find<T>(IReadOnlyDictionary<string, T> values, string key) =>
         values.GetValueOrDefault(key);
 
-    private static string? Text(IReadOnlyDictionary<string, object> values, string key) => Find(values, key) as string;
+    private static string? Text<T>(IReadOnlyDictionary<string, T> values, string key) => Find(values, key) as string;
 
-    private static long Integer(IReadOnlyDictionary<string, object> values, string key) => Convert.ToInt64(values[key]);
+    private static long Integer<T>(IReadOnlyDictionary<string, T> values, string key) => Convert.ToInt64(values[key]);
 
-    private static double Number(IReadOnlyDictionary<string, object> values, string key) =>
+    private static double Number<T>(IReadOnlyDictionary<string, T> values, string key) =>
         Assert.IsType<double>(values[key]);
 
-    private static byte[]? Cover(IReadOnlyDictionary<string, object> values) =>
+    private static byte[]? Cover<T>(IReadOnlyDictionary<string, T> values) =>
         Find(values, KnownPropertyKeys.CoverImage) as byte[];
 
     private static int LongestEdge(byte[] png)
