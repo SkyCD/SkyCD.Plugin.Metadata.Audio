@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Models;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.UI;
 
 namespace SkyCD.Plugin.Metadata.Audio.AudioCD.Configuration;
 

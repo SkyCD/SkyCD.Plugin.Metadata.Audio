@@ -5,11 +5,12 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Indexing;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Scanning.Indexing;
 using Microsoft.Extensions.Logging;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Services;
+
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Networking;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Exceptions;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Sources;
 using SkyCD.Plugin.Metadata.Audio.AudioCD.Export;
@@ -23,7 +24,7 @@ namespace SkyCD.Plugin.Metadata.Audio.AudioCD;
 /// capability is discovered from assembly metadata, keeps the host responsive by bounding every request, and
 /// answers null for offline mode, unreadable drives and unmatched discs.
 /// </summary>
-public sealed class AudioCdMetadataPlugin : IMetadataGatherer
+public sealed class AudioCdMetadataPlugin : IMetadataGathererCapability
 {
     private const string TrackExtension = ".cda";
 

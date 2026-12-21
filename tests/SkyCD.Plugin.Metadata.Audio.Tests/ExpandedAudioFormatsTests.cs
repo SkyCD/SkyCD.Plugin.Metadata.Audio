@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System;
 using System.Buffers.Binary;
@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Audio.Exceptions;
 using SkyCD.Plugin.Metadata.Audio.Models;
-using SkyCD.SDK.Capabilities.Media;
+
 using SkyCD.TestSupport;
 using Xunit;
 

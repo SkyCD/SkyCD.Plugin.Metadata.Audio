@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Audio.Exceptions;
 using Xunit;
 using SkyCD.Plugin.Metadata.Audio.Models;
@@ -395,7 +395,7 @@ public class AudioMetadataPluginTests
         return properties.GetValueOrDefault(KnownPropertyKeys.CoverImage) as byte[];
     }
 
-    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer, string extension,
         string? contentType, ByteArrayMetadataStream source, CancellationToken token)
     {
         using (source)
