@@ -33,7 +33,7 @@
         <InternalsVisibleTo Include="SkyCD.Plugin.Metadata.Audio.Tests"/>
     </ItemGroup>
     <PropertyGroup>
-        <Version>0.1.14</Version>
+        <Version>0.1.15</Version>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.Audio</PackageProjectUrl>
